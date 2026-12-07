@@ -14,7 +14,8 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
     "format": "prettier --write .",
-    "evals": "vitest run --config vitest.evals.config.ts"
+    "evals": "vitest run --config vitest.evals.config.ts",
+    "score": "vitest run --config vitest.evals.config.ts evals/score.eval.ts --silent=false --reporter=verbose"
   },
   "keywords": [],
   "author": "",

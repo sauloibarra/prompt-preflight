@@ -11,8 +11,10 @@ next-env.d.ts
 .vercel
 .DS_Store
 
-# Written by the evals for a person to score.
+# Written by the evals for a person to score, and the key that says which
+# side the rewrite landed on.
 evals/blind-review.md
+evals/blind-review-key.md
 evals/report.txt
 
 # The Vercel CLI appends a blanket .env* rule when it links the project.
