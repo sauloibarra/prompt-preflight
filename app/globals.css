@@ -1,42 +1,74 @@
 /*
-  Preflight: a preflight checklist, in the aviation sense. The page is an
-  instrument that gives you three readings and a better prompt.
+  Preflight: a preflight checklist, in the aviation sense. The page gives you
+  three readings and a better prompt.
 
-  The design spends its boldness in exactly one place, the readout, and keeps
-  everything around it quiet. No cards, no shadows, no gradients. Hairlines
-  appear only between rows of the readout, where they carry meaning.
+  One input card at the top, the three readings under it, and everything else
+  in quieter panels. Light and dark come from one set of tokens: every colour
+  on the page is a token below, written as light-dark(light value, dark value),
+  so a screen cannot be left out of either theme. The theme switch only sets
+  data-theme on <html>; with no choice made, the page follows the system.
+
+  Motion answers what a person does or what just arrived: the card lifts when
+  you click into it, the controls open beneath it, results take their turn.
+  Everything is under 400ms, and nothing moves for someone who asks for less.
 */
 
+/* tokens:start */
 :root {
-  --paper: #f7f7f5;
-  --field: #ffffff;
-  --ink: #15191c;
-  --muted: #5c6668;
-  --rule: #d6d9d4;
-  --rule-strong: #b4bab4;
-  --signal: #1f6f5c;
-  --caution: #8a5214;
+  color-scheme: light dark;
 
+  --paper: light-dark(#f3f6f4, #0c1012);
+  --surface: light-dark(#ffffff, #141a1d);
+  --surface-2: light-dark(#eef2ef, #1a2226);
+  --ink: light-dark(#111a1d, #e8eeec);
+  --muted: light-dark(#556165, #9aa8a8);
+  --line: light-dark(#dce3df, #263137);
+  --line-strong: light-dark(#bcc7c2, #3b4950);
+  --accent: light-dark(#0e6b56, #5ccfb0);
+  --accent-strong: light-dark(#0a5443, #8fe3cb);
+  --accent-soft: light-dark(#e1f2ec, #12302a);
+  --on-accent: light-dark(#ffffff, #05231b);
+  --caution: light-dark(#8a4a08, #e3ae6d);
+  --caution-soft: light-dark(#fbf0df, #2b2112);
+  --glow: light-dark(#d9efe7, #0f2d27);
+
+  --shadow-ink: light-dark(rgb(17 26 29 / 0.1), rgb(0 0 0 / 0.55));
+  --shadow-soft: light-dark(rgb(17 26 29 / 0.05), rgb(0 0 0 / 0.3));
+}
+/* tokens:end */
+
+:root {
+  --column: 54rem;
   --measure: 64ch;
-  --column: 44rem;
 
   --step-small: 0.875rem;
   --step-body: 1rem;
-  --step-lede: 1.3125rem;
+  --step-lede: 1.1875rem;
   --step-reading: 1.75rem;
+
+  --radius-card: 1.25rem;
+  --radius-inner: 0.875rem;
+  --radius-small: 0.625rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --quick: 160ms;
+  --medium: 240ms;
+
+  --shadow-card: 0 1px 2px var(--shadow-soft), 0 10px 28px -16px var(--shadow-ink);
+  --shadow-lift: 0 2px 4px var(--shadow-soft), 0 28px 56px -24px var(--shadow-ink);
+
+  /* The properties that change when the theme does, so the switch fades. */
+  --fade:
+    background-color var(--medium) var(--ease), color var(--medium) var(--ease),
+    border-color var(--medium) var(--ease);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #13171a;
-    --field: #191e22;
-    --ink: #e7e9e5;
-    --muted: #96a09f;
-    --rule: #272d31;
-    --rule-strong: #3a4247;
-    --signal: #64c2a6;
-    --caution: #d8a263;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 *,
@@ -51,17 +83,20 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: radial-gradient(60rem 26rem at 50% -10rem, var(--glow), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--font-prose), Georgia, serif;
   font-size: var(--step-body);
   line-height: 1.6;
+  transition: var(--fade);
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,7 +104,11 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -78,66 +117,237 @@ body {
 .page {
   max-width: var(--column);
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 4rem;
+  padding: 1rem 1.25rem 4rem;
 }
 
 .masthead {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding-bottom: 1.25rem;
+  gap: 1rem;
+  min-height: 3rem;
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-body);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  margin: 0;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.stamp {
-  font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-small);
+.wordmark-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: var(--fade);
+}
+
+.icon {
+  flex: none;
+}
+
+/* ---------- theme switch ---------- */
+
+.theme-toggle {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    var(--fade),
+    transform var(--quick) var(--ease);
 }
 
-.stamp a {
-  color: inherit;
+/* A larger target than the switch looks: 44px, as a thumb needs. */
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem -0.25rem;
 }
 
-.lede {
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+.theme-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 3px var(--shadow-ink);
+  transition: transform var(--medium) var(--ease);
+}
+
+.theme-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  transition: color var(--quick) var(--ease);
+}
+
+.theme-icon-light {
+  left: 2px;
+  color: var(--on-accent);
+}
+
+.theme-icon-dark {
+  right: 2px;
+}
+
+:root[data-theme="dark"] .theme-thumb {
+  transform: translateX(1.625rem);
+}
+
+:root[data-theme="dark"] .theme-icon-light {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .theme-icon-dark {
+  color: var(--on-accent);
+}
+
+/* With no choice made and no script yet, the switch still shows the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-thumb {
+    transform: translateX(1.625rem);
+  }
+
+  :root:not([data-theme]) .theme-icon-light {
+    color: var(--muted);
+  }
+
+  :root:not([data-theme]) .theme-icon-dark {
+    color: var(--on-accent);
+  }
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  padding: 2.5rem 0 1.75rem;
+  text-align: center;
+}
+
+.hero-title {
+  max-width: 17ch;
+  margin: 0 auto 0.875rem;
   font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-lede);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  max-width: 30ch;
-  margin: 0 0 1rem;
+  font-size: clamp(2.125rem, 1.4rem + 3.4vw, 3.375rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-/* ---------- the composer ---------- */
+.hero-sub {
+  max-width: 34rem;
+  margin: 0 auto;
+  font-size: var(--step-lede);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+/* ---------- the composer: one card that lifts when you click into it ---------- */
 
 .composer {
-  margin: 0 0 2.5rem;
+  margin: 0 auto 2.25rem;
+  max-width: 46rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    var(--fade),
+    box-shadow var(--medium) var(--ease),
+    transform var(--medium) var(--ease);
+}
+
+.composer:focus-within .card,
+.composer[data-filled="true"] .card {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent),
+    var(--shadow-lift);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem 0;
+}
+
+.card-label {
+  font-family: var(--font-structure), system-ui, sans-serif;
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+
+.handling {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: var(--step-small);
+  color: var(--muted);
 }
 
 .field {
   display: block;
   width: 100%;
-  min-height: 9.5rem;
-  padding: 0.875rem 1rem;
-  background: var(--field);
+  min-height: 7rem;
+  padding: 0.625rem 1.25rem 1rem;
+  background: transparent;
   color: inherit;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
+  border: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   font-family: inherit;
   font-size: var(--step-body);
   line-height: 1.55;
   resize: vertical;
+  transition: min-height var(--medium) var(--ease);
+}
+
+.composer:focus-within .field,
+.composer[data-filled="true"] .field {
+  min-height: 12rem;
+}
+
+/* The card itself shows the ring, so the field does not draw a second one. */
+.field:focus-visible {
+  outline: none;
 }
 
 .field::placeholder {
@@ -146,10 +356,7 @@ body {
 
 .field:disabled {
   opacity: 0.6;
-}
-
-.field:focus {
-  border-color: var(--signal);
+  cursor: progress;
 }
 
 /* Visible to a screen reader, not to the eye. The page announces what changed
@@ -166,26 +373,41 @@ body {
   border: 0;
 }
 
-.composer-foot {
+/* The controls open beneath the field when you click in, or once there is text
+   to send. While closed they are not focusable, and they open before focus can
+   leave the field for them, so the keyboard always reaches the button. */
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--medium) var(--ease),
+    opacity var(--quick) var(--ease),
+    visibility 0s linear var(--medium);
+}
+
+.composer:focus-within .drawer,
+.composer[data-filled="true"] .drawer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.drawer-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.75rem;
-}
-
-.composer-actions {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.handling {
-  font-size: var(--step-small);
-  color: var(--muted);
-  margin: 0;
-  max-width: 34ch;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .counter {
@@ -197,179 +419,328 @@ body {
 
 .counter[data-over="true"] {
   color: var(--caution);
+  font-weight: 600;
 }
 
 .submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6875rem 1.25rem;
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-body);
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--paper);
-  background: var(--signal);
-  border: 1px solid var(--signal);
-  border-radius: 4px;
-  padding: 0.6875rem 1.25rem;
-  min-height: 2.75rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-inner);
   cursor: pointer;
+  transition:
+    var(--fade),
+    transform var(--quick) var(--ease),
+    box-shadow var(--quick) var(--ease);
 }
 
-.submit {
-  transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out;
+.submit .icon {
+  transition: transform var(--quick) var(--ease);
 }
 
 .submit:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  box-shadow: 0 6px 16px -8px var(--shadow-ink);
+  transform: translateY(-1px);
 }
 
+.submit:hover:not(:disabled) .icon {
+  transform: translateX(2px);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+/* Disabled looks different from ready, so an empty box reads as "type
+   something" and not as a button that is washed out. */
 .submit:disabled {
+  color: var(--muted);
+  background: var(--surface-2);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.composer[data-busy="true"] .submit:disabled {
   cursor: progress;
-  opacity: 0.65;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in oklab, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- results ---------- */
+
+.result {
+  transition: opacity var(--medium) var(--ease);
+}
+
+/* While the card is being used, the example behind it steps back. */
+.composer:focus-within ~ .result[data-example="true"] {
+  opacity: 0.62;
+}
+
+.result-mark {
+  display: inline-block;
+  margin: 0 0 1.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 1rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-family: var(--font-structure), system-ui, sans-serif;
+  font-size: var(--step-small);
+  font-weight: 600;
+  line-height: 1.4;
+  transition: var(--fade);
+}
+
+/* A block that arrives takes its turn: rises a few pixels and fades in. */
+.reveal {
+  animation: rise 320ms var(--ease) both;
+  animation-delay: min(calc(var(--i, 0) * 60ms), 360ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 /* ---------- the readout: the one bold moment ---------- */
 
-.result {
-  border-top: 2px solid var(--ink);
-  padding-top: 1.75rem;
-}
-
-.result-mark {
-  font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-small);
-  font-weight: 600;
-  color: var(--muted);
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 1rem;
   margin: 0 0 1rem;
 }
 
-.readout {
-  margin: 0 0 2.25rem;
-}
-
 .reading {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
-  gap: 0.25rem 1rem;
-  align-items: baseline;
-  padding: 0.875rem 0;
-  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: var(--fade);
 }
 
-.reading:first-child {
-  padding-top: 0;
+.reading-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .reading-label {
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-small);
+  font-weight: 600;
   color: var(--muted);
 }
 
 .reading-value {
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-reading);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--signal);
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }
 
-.reading-source {
-  font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-small);
-  color: var(--muted);
-  text-align: right;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-}
-
-.reading-source:hover {
-  color: var(--ink);
+.reading-why,
+.reading-step {
+  margin: 0;
+  font-size: 0.96875rem;
+  line-height: 1.55;
 }
 
 .reading-why {
-  grid-column: 2 / -1;
-  margin: 0;
-  max-width: var(--measure);
+  margin-top: 0.25rem;
+}
+
+.reading-step {
+  color: var(--muted);
 }
 
 /* A rule past its freshness window says so, in the caution colour (ADR D4). */
 .reading-stale {
-  grid-column: 2 / -1;
+  margin: 0.25rem 0 0;
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-small);
   color: var(--caution);
-  margin: 0.375rem 0 0;
-  max-width: var(--measure);
 }
 
-.reading-step {
-  grid-column: 2 / -1;
+/* A source is a small tag that links to the page the advice came from. */
+.reading-source {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-structure), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   color: var(--muted);
-  margin: 0.375rem 0 0;
-  max-width: var(--measure);
+  text-decoration: none;
+  transition: var(--fade);
 }
 
-/* ---------- sections below the readout ---------- */
+a.reading-source:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* ---------- panels below the readout ---------- */
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
 
 .panel {
-  margin: 0 0 2.25rem;
+  min-width: 0;
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  transition: var(--fade);
+}
+
+.panel-wide {
+  grid-column: 1 / -1;
+}
+
+.panel-rewrite {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.panel-caution {
+  background: var(--caution-soft);
+  border-color: color-mix(in oklab, var(--caution) 32%, var(--line));
 }
 
 .panel-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  margin: 0 0 0.625rem;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
 }
 
 .panel-title {
+  margin: 0;
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-body);
-  font-weight: 600;
-  margin: 0;
+  font-weight: 650;
+}
+
+.panel-caution .panel-title,
+.panel-caution .item-label {
+  color: var(--caution);
 }
 
 .rewrite {
   margin: 0;
-  padding: 1rem;
-  background: var(--field);
-  border: 1px solid var(--rule);
-  border-radius: 4px;
+  padding: 1rem 1.125rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--step-small);
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  transition: var(--fade);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 900ms steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
   font-family: var(--font-structure), system-ui, sans-serif;
   font-size: var(--step-small);
   font-weight: 600;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  padding: 0.625rem 0.875rem;
-  min-height: 2.75rem;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
   cursor: pointer;
   transition:
-    border-color 160ms ease-out,
-    color 160ms ease-out;
+    var(--fade),
+    transform var(--quick) var(--ease);
 }
 
 .copy:hover {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 .copy:active {
-  border-color: var(--signal);
-  color: var(--signal);
+  transform: scale(0.97);
+}
+
+.copy[data-copied="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.copy[data-copied="true"] .icon {
+  animation: pop 260ms var(--ease);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.5);
+  }
 }
 
 .list {
@@ -381,16 +752,43 @@ body {
 
 .list li {
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
+}
+
+.list li:first-child {
+  padding-top: 0;
 }
 
 .list li:last-child {
+  padding-bottom: 0;
   border-bottom: 0;
+}
+
+.panel-caution .list li {
+  border-bottom-color: color-mix(in oklab, var(--caution) 22%, transparent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blank {
+  padding: 0.3125rem 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--step-small);
 }
 
 .item-label {
   font-family: var(--font-structure), system-ui, sans-serif;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .item-why {
@@ -414,37 +812,71 @@ body {
   color: var(--caution);
 }
 
-.item-source {
-  font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-small);
-  color: var(--muted);
-}
-
-.blank {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--step-small);
-}
-
-.panel-caution .item-label {
-  color: var(--caution);
-}
-
 .notice {
-  margin: 0 0 2rem;
-  padding: 0.875rem 1rem;
-  border-left: 3px solid var(--signal);
-  background: var(--field);
+  margin: 0 0 1.25rem;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
   max-width: var(--measure);
+  animation: rise 240ms var(--ease) both;
 }
 
 .notice-caution {
   border-left-color: var(--caution);
+  background: var(--caution-soft);
+}
+
+/* ---------- loading ---------- */
+
+.skeleton {
+  display: block;
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--line) 45%, var(--surface-2) 90%);
+  background-size: 220% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton-label {
+  width: 3.5rem;
+  height: 0.875rem;
+}
+
+.skeleton-value {
+  width: 70%;
+  height: 1.75rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.skeleton-line {
+  width: 100%;
+  height: 0.875rem;
+}
+
+.skeleton-short {
+  width: 62%;
+}
+
+.skeleton-block {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.25rem 0 0.25rem;
 }
 
 /* ---------- footer ---------- */
 
 .footer {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   margin-top: 3rem;
   padding-top: 1.25rem;
   font-size: var(--step-small);
@@ -461,7 +893,7 @@ body {
 }
 
 a {
-  color: var(--signal);
+  color: var(--accent);
   text-underline-offset: 0.15em;
 }
 
@@ -469,20 +901,22 @@ a {
 
 .prose {
   max-width: var(--measure);
+  margin: 1.5rem auto 0;
 }
 
 .prose h1 {
   font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-lede);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   margin: 0 0 1rem;
 }
 
 .prose h2 {
   font-family: var(--font-structure), system-ui, sans-serif;
-  font-size: var(--step-body);
-  font-weight: 600;
+  font-size: var(--step-lede);
+  font-weight: 650;
   margin: 2rem 0 0.5rem;
 }
 
@@ -492,43 +926,32 @@ a {
 
 /* ---------- narrow screens ---------- */
 
+@media (max-width: 48rem) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 34rem) {
   :root {
     --step-reading: 1.5rem;
   }
 
-  .reading {
-    grid-template-columns: 1fr auto;
+  .page {
+    padding-inline: 1rem;
   }
 
-  .reading-label {
-    grid-row: 1;
-    grid-column: 1;
+  .hero {
+    padding-top: 1.75rem;
   }
 
-  .reading-source {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .reading-value {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-
-  .reading-why,
-  .reading-step {
-    grid-column: 1 / -1;
-  }
-
-  .composer-actions {
-    flex-direction: column;
+  .card-foot {
+    flex-direction: column-reverse;
     align-items: stretch;
-    gap: 0.625rem;
+    padding: 0.75rem;
   }
 
   .counter {
-    order: 2;
     text-align: center;
   }
 
@@ -536,8 +959,8 @@ a {
     width: 100%;
   }
 
-  .composer-foot {
-    flex-direction: column;
-    align-items: stretch;
+  .panel,
+  .reading {
+    padding-inline: 1rem;
   }
 }

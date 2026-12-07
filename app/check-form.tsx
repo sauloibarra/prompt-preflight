@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { AnalyzeEvent } from "@/lib/analyze";
 import { maxPromptChars } from "@/lib/config";
 import { isLinkable, sourceTag } from "@/lib/source-tag";
 import { formatDate } from "@/lib/freshness";
 import type { CitedSource, Decision, Pick } from "@/lib/types";
 import type { Example } from "./example";
+import { CheckIcon, CopyIcon, SendIcon, ShieldIcon } from "./icons";
 
 type Phase = "example" | "checking" | "result";
 
@@ -67,25 +68,52 @@ function staleNote(pick: Pick, sources: Record<string, CitedSource>): string | n
   return `Last checked ${formatDate(source.lastVerified)}, so it may be out of date.`;
 }
 
+/**
+ * Each block that arrives takes its turn: a custom property the stylesheet turns
+ * into a short delay. Only live results use it, so the example is still on first
+ * paint and does not animate.
+ */
+function turn(index: number): CSSProperties {
+  return { "--i": index } as CSSProperties;
+}
+
 function Reading({
   label,
   pick,
   sources,
+  index,
+  live,
 }: {
   label: string;
   pick: Pick | null;
   sources: Record<string, CitedSource>;
+  index: number;
+  live: boolean;
 }) {
   if (pick === null) return null;
   const stale = staleNote(pick, sources);
   return (
-    <div className="reading">
-      <span className="reading-label">{label}</span>
+    <div className={live ? "reading reveal" : "reading"} style={turn(index)}>
+      <div className="reading-head">
+        <span className="reading-label">{label}</span>
+        <Source pick={pick} sources={sources} />
+      </div>
       <span className="reading-value">{pick.label}</span>
-      <Source pick={pick} sources={sources} />
       <p className="reading-why">{pick.why}</p>
       {pick.firstStep === undefined ? null : <p className="reading-step">{pick.firstStep}</p>}
       {stale === null ? null : <p className="reading-stale">{stale}</p>}
+    </div>
+  );
+}
+
+/** Stands in for the three answers while the check is running. */
+function ReadingSkeleton({ index }: { index: number }) {
+  return (
+    <div className="reading reveal" style={turn(index)} aria-hidden="true">
+      <span className="skeleton skeleton-label" />
+      <span className="skeleton skeleton-value" />
+      <span className="skeleton skeleton-line" />
+      <span className="skeleton skeleton-line skeleton-short" />
     </div>
   );
 }
@@ -95,15 +123,22 @@ function PickList({
   picks,
   sources,
   tone,
+  index,
+  live,
 }: {
   title: string;
   picks: Pick[];
   sources: Record<string, CitedSource>;
   tone?: "caution";
+  index: number;
+  live: boolean;
 }) {
   if (picks.length === 0) return null;
+  const classes = ["panel", tone === "caution" ? "panel-caution" : "", live ? "reveal" : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <section className={tone === "caution" ? "panel panel-caution" : "panel"}>
+    <section className={classes} style={turn(index)}>
       <div className="panel-head">
         <h2 className="panel-title">{title}</h2>
       </div>
@@ -139,6 +174,8 @@ export function CheckForm({ example }: { example: Example }) {
   const canSubmit = prompt.trim().length > 0 && !over && phase !== "checking";
 
   const showingExample = phase === "example";
+  const checking = phase === "checking";
+  const live = !showingExample;
   const decision = showingExample ? example.decision : shown.decision;
   const rewrittenPrompt = showingExample ? example.rewrittenPrompt : shown.rewrittenPrompt;
   const fillIn = showingExample ? example.fillIn : shown.fillIn;
@@ -238,38 +275,62 @@ export function CheckForm({ example }: { example: Example }) {
     }
   }
 
+  const reveal = (extra = "") => ["panel", extra, live ? "reveal" : ""].filter(Boolean).join(" ");
+
   return (
     <main>
-      <form className="composer" onSubmit={check}>
-        <label className="lede" htmlFor="prompt">
-          Check your prompt before you send it.
-        </label>
+      <header className="hero">
+        <h1 className="hero-title">Check your prompt before you send it.</h1>
+        <p className="hero-sub">
+          Paste a prompt to see which product, model and effort level fits, plus a rewrite that is
+          more likely to work first time.
+        </p>
+      </header>
 
-        <textarea
-          id="prompt"
-          name="prompt"
-          className="field"
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Paste the prompt you were about to send to Claude."
-          disabled={phase === "checking"}
-          aria-describedby="handling counter"
-          spellCheck={false}
-        />
+      <form
+        className="composer"
+        onSubmit={check}
+        data-filled={prompt.length > 0}
+        data-busy={checking}
+      >
+        <div className="card">
+          <div className="card-head">
+            <label className="card-label" htmlFor="prompt">
+              Your prompt
+            </label>
+            <p className="handling" id="handling">
+              <ShieldIcon />
+              Do not paste passwords, keys or private data.
+            </p>
+          </div>
 
-        <div className="composer-foot">
-          <p className="handling" id="handling">
-            Do not paste passwords, keys or private data.
-          </p>
-          <div className="composer-actions">
-            <span className="counter" id="counter" data-over={over}>
-              {over
-                ? `${(prompt.length - maxPromptChars).toLocaleString()} over the limit`
-                : `${prompt.length.toLocaleString()} of ${maxPromptChars.toLocaleString()}`}
-            </span>
-            <button className="submit" type="submit" disabled={!canSubmit}>
-              {phase === "checking" ? "Checking" : "Check my prompt"}
-            </button>
+          <textarea
+            id="prompt"
+            name="prompt"
+            className="field"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Paste the prompt you were about to send to Claude."
+            disabled={phase === "checking"}
+            aria-describedby="handling counter"
+            spellCheck={false}
+          />
+
+          <div className="drawer">
+            <div className="drawer-inner">
+              <div className="card-foot">
+                <span className="counter" id="counter" data-over={over}>
+                  {over
+                    ? `${(prompt.length - maxPromptChars).toLocaleString()} over the limit`
+                    : `${prompt.length.toLocaleString()} of ${maxPromptChars.toLocaleString()}`}
+                </span>
+                <button className="submit" type="submit" disabled={!canSubmit}>
+                  {checking ? <span className="spinner" aria-hidden="true" /> : null}
+                  {checking ? "Checking" : "Check my prompt"}
+                  {checking ? null : <SendIcon />}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </form>
@@ -278,7 +339,7 @@ export function CheckForm({ example }: { example: Example }) {
         {announcement}
       </p>
 
-      <div className="result" aria-busy={phase === "checking"}>
+      <div className="result" data-example={showingExample} aria-busy={checking}>
         {showingExample ? (
           <p className="result-mark">
             An example, so you can see what comes back. Nothing was sent.
@@ -293,81 +354,140 @@ export function CheckForm({ example }: { example: Example }) {
 
         {shown.notice === null ? null : <p className="notice">{shown.notice}</p>}
 
+        {checking && decision === null ? (
+          <div className="readout">
+            <ReadingSkeleton index={0} />
+            <ReadingSkeleton index={1} />
+            <ReadingSkeleton index={2} />
+          </div>
+        ) : null}
+
         {decision === null ? null : (
           <>
             <div className="readout">
-              <Reading label="Use" pick={decision.product} sources={decision.sources} />
-              <Reading label="Model" pick={decision.model} sources={decision.sources} />
-              <Reading label="Effort" pick={decision.effort} sources={decision.sources} />
+              <Reading
+                label="Use"
+                pick={decision.product}
+                sources={decision.sources}
+                index={0}
+                live={live}
+              />
+              <Reading
+                label="Model"
+                pick={decision.model}
+                sources={decision.sources}
+                index={1}
+                live={live}
+              />
+              <Reading
+                label="Effort"
+                pick={decision.effort}
+                sources={decision.sources}
+                index={2}
+                live={live}
+              />
             </div>
 
-            {rewrittenPrompt.length === 0 ? null : (
-              <section className="panel">
-                <div className="panel-head">
-                  <h2 className="panel-title">Better prompt</h2>
-                  <button className="copy" type="button" onClick={copy}>
-                    {copied ? "Copied" : "Copy prompt"}
-                  </button>
-                </div>
-                <pre className="rewrite">{rewrittenPrompt}</pre>
-              </section>
-            )}
+            <div className="panels">
+              {rewrittenPrompt.length === 0 ? (
+                checking ? (
+                  <section className={reveal("panel-wide panel-rewrite")} style={turn(3)}>
+                    <div className="panel-head">
+                      <h2 className="panel-title">Better prompt</h2>
+                    </div>
+                    <div className="skeleton-block" aria-hidden="true">
+                      <span className="skeleton skeleton-line" />
+                      <span className="skeleton skeleton-line" />
+                      <span className="skeleton skeleton-line skeleton-short" />
+                    </div>
+                  </section>
+                ) : null
+              ) : (
+                <section className={reveal("panel-wide panel-rewrite")} style={turn(3)}>
+                  <div className="panel-head">
+                    <h2 className="panel-title">Better prompt</h2>
+                    <button className="copy" type="button" onClick={copy} data-copied={copied}>
+                      {copied ? <CheckIcon /> : <CopyIcon />}
+                      {copied ? "Copied" : "Copy prompt"}
+                    </button>
+                  </div>
+                  <pre className="rewrite">
+                    {rewrittenPrompt}
+                    {checking ? <span className="caret" aria-hidden="true" /> : null}
+                  </pre>
+                </section>
+              )}
 
-            {fillIn.length === 0 ? null : (
-              <section className="panel">
-                <div className="panel-head">
-                  <h2 className="panel-title">Fill in before you send</h2>
-                </div>
-                <ul className="list">
-                  {fillIn.map((blank) => (
-                    <li key={blank} className="blank">
-                      [{blank}]
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+              {fillIn.length === 0 ? null : (
+                <section className={reveal("panel-wide")} style={turn(4)}>
+                  <div className="panel-head">
+                    <h2 className="panel-title">Fill in before you send</h2>
+                  </div>
+                  <ul className="chips">
+                    {fillIn.map((blank) => (
+                      <li key={blank} className="blank">
+                        [{blank}]
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-            {rewriteNotes.length === 0 ? null : (
-              <section className="panel">
-                <div className="panel-head">
-                  <h2 className="panel-title">What changed</h2>
-                </div>
-                <ul className="list">
-                  {rewriteNotes.map((note) => (
-                    <li key={note}>{note}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
+              {rewriteNotes.length === 0 ? null : (
+                <section className={reveal()} style={turn(5)}>
+                  <div className="panel-head">
+                    <h2 className="panel-title">What changed</h2>
+                  </div>
+                  <ul className="list">
+                    {rewriteNotes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-            <PickList title="Make it stick" picks={decision.upgrades} sources={decision.sources} />
-            <PickList
-              title="Watch out"
-              picks={decision.warnings}
-              sources={decision.sources}
-              tone="caution"
-            />
-            <PickList title="Worth knowing" picks={decision.notes} sources={decision.sources} />
+              <PickList
+                title="Make it stick"
+                picks={decision.upgrades}
+                sources={decision.sources}
+                index={6}
+                live={live}
+              />
+              <PickList
+                title="Watch out"
+                picks={decision.warnings}
+                sources={decision.sources}
+                tone="caution"
+                index={7}
+                live={live}
+              />
+              <PickList
+                title="Worth knowing"
+                picks={decision.notes}
+                sources={decision.sources}
+                index={8}
+                live={live}
+              />
 
-            {assumptions.length === 0 && decision.alternate === undefined ? null : (
-              <section className="panel">
-                <div className="panel-head">
-                  <h2 className="panel-title">What Preflight guessed</h2>
-                </div>
-                <ul className="list">
-                  {assumptions.map((assumption) => (
-                    <li key={assumption}>{assumption}</li>
-                  ))}
-                  {decision.alternate === undefined ? null : (
-                    <li>
-                      <span className="item-label">{decision.alternate.label}</span>
-                      <span className="item-why">{decision.alternate.why}</span>
-                    </li>
-                  )}
-                </ul>
-              </section>
-            )}
+              {assumptions.length === 0 && decision.alternate === undefined ? null : (
+                <section className={reveal()} style={turn(9)}>
+                  <div className="panel-head">
+                    <h2 className="panel-title">What Preflight guessed</h2>
+                  </div>
+                  <ul className="list">
+                    {assumptions.map((assumption) => (
+                      <li key={assumption}>{assumption}</li>
+                    ))}
+                    {decision.alternate === undefined ? null : (
+                      <li>
+                        <span className="item-label">{decision.alternate.label}</span>
+                        <span className="item-why">{decision.alternate.why}</span>
+                      </li>
+                    )}
+                  </ul>
+                </section>
+              )}
+            </div>
           </>
         )}
       </div>

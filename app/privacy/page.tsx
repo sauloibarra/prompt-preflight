@@ -19,8 +19,15 @@ export default function Privacy() {
 
       <p>
         This site stores none of it. Your prompt and the rewrite are never written to a database, a
-        log line, an analytics event or an error report. There is no account to make, nothing is
-        saved between visits, and nothing here can be used to work out who you are.
+        log line, an analytics event or an error report. There is no account to make, and nothing
+        here can be used to work out who you are.
+      </p>
+
+      <p>
+        Nothing about you is saved between visits except one thing: if you use the light and dark
+        switch at the top of the page, your choice is kept in your browser so the page looks the
+        same next time. It is the single word &ldquo;light&rdquo; or &ldquo;dark&rdquo;, it stays
+        on your device, and it is never sent anywhere.
       </p>
 
       <h2>What is counted</h2>

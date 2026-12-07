@@ -19,7 +19,7 @@ One page. Three parts, top to bottom. Nothing else on screen.
 
 Rules for the page:
 
-- No toggles, no settings, no extra questions, no tabs, no sign-in.
+- No settings, no extra questions, no tabs, no sign-in. The one control besides the input and the button is a light and dark switch in the header, which keeps the visitor's choice (the single word "light" or "dark") in their browser and nothing else.
 - Before the first submit, the output area shows one static example result, clearly labelled "Example". It does not call the API.
 - One line above the input: "Do not paste passwords, keys or private data."
 - Footer only: "Unofficial. Not affiliated with or endorsed by Anthropic." and "Rules vX.Y, verified DATE" linking to the changelog, plus a link to the privacy page.
