@@ -50,9 +50,20 @@ function withoutListMarkers(text: string): string {
 /**
  * "step 2" points at a step the rewrite itself just wrote. It is a cross
  * reference inside the prompt, not a fact invented about the world.
+ *
+ * The same goes for a run of them, "steps 4 and 5", and for the rewrite
+ * numbering its own output, "numbered 1 to 12". Both turned up in a real eval
+ * run and were read as invented numbers, which is the known failure of a
+ * screen that reads text rather than understanding it.
  */
 function withoutSelfReferences(text: string): string {
-  return text.replace(/\b(step|phase|stage|item|point|option)s?\s+\d+/gi, "$1");
+  const moreNumbers = /(?:\s*(?:,|and|to|through|-|–)\s*\d+)*/.source;
+  return text
+    .replace(
+      new RegExp(`\\b(step|phase|stage|item|point|option)s?\\s+\\d+${moreNumbers}`, "gi"),
+      "$1",
+    )
+    .replace(new RegExp(`\\bnumbered\\s+\\d+${moreNumbers}`, "gi"), "numbered");
 }
 
 function normalizeNumber(value: string): string {

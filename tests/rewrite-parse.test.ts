@@ -93,6 +93,29 @@ describe("findInventedSpecifics", () => {
     expect(findInventedSpecifics("Make the dashboard faster", rewrite)).toEqual([]);
   });
 
+  it("does not read a run of its own steps as invented numbers", () => {
+    const rewrite = [
+      "Do this:",
+      "1. Find the files.",
+      "2. Change them.",
+      "3. Run the tests.",
+      "4. Run the linter.",
+      "",
+      "Reply with the command outputs from steps 3 and 4.",
+    ].join("\n");
+    expect(findInventedSpecifics("Refactor the auth code", rewrite)).toEqual([]);
+  });
+
+  it("does not read the rewrite numbering its own output as invented", () => {
+    const rewrite = "Give me a heading for each step, numbered 1 to 12 to match my list.";
+    expect(findInventedSpecifics("Here is our 12-step process, run it", rewrite)).toEqual([]);
+  });
+
+  it("still catches a real number next to a step reference", () => {
+    const rewrite = "After step 2, summarize the top 25 tickets.";
+    expect(findInventedSpecifics("Summarize the tickets", rewrite)).toContain("25");
+  });
+
   it("does not read the ordinary word may as an invented month", () => {
     const rewrite = "Confirm the range first, because I may want a different window.";
     expect(findInventedSpecifics("Summarize last week", rewrite)).toEqual([]);

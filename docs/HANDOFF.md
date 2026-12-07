@@ -139,9 +139,11 @@ run evals` if you are unsure.
 
 **The invented-specifics screen reports false positives.** `findInventedSpecifics`
 reads text rather than understanding it. It has already been wrong about numbered
-lists, the word "may", a rewrite citing its own steps, and "exits with status 0".
-Each of those now has a test. When a run flags something, read the actual text in
-`evals/blind-review.md` before believing it.
+lists, the word "may", a rewrite citing its own steps, "exits with status 0", a
+rewrite citing a run of its own steps ("steps 3 and 4"), and a rewrite numbering
+its own output ("numbered 1 to 12"). Each of those now has a test. When a run
+flags something, read the actual text in `evals/blind-review.md` before believing
+it: both flags in the 2026-12-07 run were false positives.
 
 **Call 1 is only as good as its field descriptions.** Accuracy sat at 80% until
 the Zod schema in `src/lib/types.ts` described what each field means. If accuracy
@@ -173,7 +175,28 @@ gives a clear error instead of an opaque failure inside the library.
 ## Where the measured numbers came from
 
 A check costs **$0.00078**, measured over 20 end-to-end checks on Haiku 5.5. The
-verdict lands in about 1.7 seconds. Classification scores 92.5% on the four
+verdict landed in about 1.7 seconds. Classification scored 92.5% on the four
 scored fields. These replaced estimates that were roughly twice as expensive.
 Re-measure after any prompt change: `npm run evals` prints a fresh cost report
 and writes `evals/report.txt`.
+
+**A second run, 2026-12-07, after M6.** No prompt changed between the two.
+
+| | M2 | 2026-12-07 |
+|---|---|---|
+| Cost per check | $0.00078 | $0.00077 |
+| Classification, all four fields | 92.5% | 95% (38/40) |
+| Verdict, median | ~1,700 ms | 2,334 ms |
+| Whole check, median | ~5,400 ms | 5,952 ms |
+
+Cost and accuracy held. **The verdict missed its 2 second target**, and the eval
+asserts that target, so a run now fails on timing alone. Nothing in the two
+calls changed, so this is either API latency on the day or something that has
+moved underneath. Two runs is not a trend. Measure it again before changing
+anything: if it holds above 2 seconds, the honest choices are to say so in
+SPEC section 1 or to make call 1 cheaper, not to relax the assertion quietly.
+
+The two classification misses this run, both arguable rather than wrong:
+"Chart our signups by week" came back `deliverable` where the fixture wants
+`data_analysis`, and "Pull the last six invoices from our supplier's web portal"
+came back `browser_action` where the fixture wants `research`.
