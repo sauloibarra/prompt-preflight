@@ -1,7 +1,7 @@
 import { rulebook } from "@rulebook/index";
 import { messages } from "./messages";
 import { matches, matchingRules, type MatchContext } from "./match";
-import type { Classification, Decision, Pick, Rule } from "./types";
+import type { Classification, Decision, Pick, Rule, RuleSource } from "./types";
 
 /** At most this many reach the page (SPEC section 1). */
 const limits = { notes: 3, upgrades: 3, warnings: 2 } as const;
@@ -46,6 +46,25 @@ function collectNotes(context: MatchContext): Pick[] {
   return matchingRules(noteRules, context).slice(0, limits.notes).map(toPick);
 }
 
+/** Every cited rule's source, so the page can tag each line. */
+function attachSources(decision: Omit<Decision, "sources">): Decision {
+  const cited = new Set<string>([
+    ...(decision.product?.ruleIds ?? []),
+    ...(decision.model?.ruleIds ?? []),
+    ...(decision.effort?.ruleIds ?? []),
+    ...decision.notes.flatMap((pick) => pick.ruleIds),
+    ...decision.upgrades.flatMap((pick) => pick.ruleIds),
+    ...decision.warnings.flatMap((pick) => pick.ruleIds),
+  ]);
+
+  const sources: Record<string, RuleSource> = {};
+  for (const rule of rulebook.all) {
+    if (cited.has(rule.id)) sources[rule.id] = rule.source;
+  }
+
+  return { ...decision, sources };
+}
+
 /**
  * Maps a classification to the verdict, using the rulebook and nothing else.
  *
@@ -64,19 +83,19 @@ export function decide(classification: Classification): Decision {
   };
 
   if (classification.inputKind === "not_a_prompt") {
-    return { ...base, rewrite: false, message: messages.notAPrompt };
+    return attachSources({ ...base, rewrite: false, message: messages.notAPrompt });
   }
 
   const context: MatchContext = { ...classification };
 
   if (classification.inputKind === "api_system_prompt") {
     const productRule = decidingPick("product", context);
-    return {
+    return attachSources({
       ...base,
       rewrite: false,
       message: messages.apiSystemPrompt,
       product: productRule === null ? null : toPick(productRule),
-    };
+    });
   }
 
   // Order matters: each step can limit the next (SPEC section 2).
@@ -89,7 +108,7 @@ export function decide(classification: Classification): Decision {
   const effortRule = decidingPick("effort", context);
   if (effortRule !== null) context.effort = effortRule.label;
 
-  const decision: Decision = {
+  const decision: Omit<Decision, "sources"> = {
     ...base,
     rewrite: true,
     product: productRule === null ? null : toPick(productRule),
@@ -115,7 +134,7 @@ export function decide(classification: Classification): Decision {
     };
   }
 
-  return decision;
+  return attachSources(decision);
 }
 
 /**

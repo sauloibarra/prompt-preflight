@@ -195,4 +195,10 @@ export type Decision = {
   upgrades: Pick[];
   warnings: Pick[];
   rules: RulebookMeta;
+  /**
+   * The source behind every rule this decision cites, so the page can show
+   * where each line came from without shipping the whole rulebook to the
+   * browser. Keyed by rule id.
+   */
+  sources: Record<string, RuleSource>;
 };

@@ -1,5 +1,8 @@
 import type { RuleSource } from "@/lib/types";
 
+/** The author on rules that are this tool's own policy rather than Anthropic's. */
+export const OWN_AUTHOR = "Preflight";
+
 /**
  * Every source a rule may cite, in one place so the same page cannot be
  * described two different ways.
@@ -118,6 +121,6 @@ export const SOURCES = {
     url: "docs/REWRITE-POLICY.md",
     title: "Preflight's own rewrite policy",
     tier: 1,
-    author: "Preflight",
+    author: OWN_AUTHOR,
   },
 } as const satisfies Record<string, RuleSource>;

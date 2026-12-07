@@ -1,14 +1,12 @@
-import { productName } from "@/lib/config";
+import { CheckForm } from "./check-form";
+import { example } from "./example";
 
 /**
- * Placeholder. The page is built in M3 (SPEC section 1).
- * M1 ships the rules engine only, so this exists to prove the build deploys.
+ * The page is one input, one button and one output area (SPEC section 1).
+ *
+ * The example is built on the server from the real rules engine, so the first
+ * paint shows the instrument with a reading on it and costs nothing.
  */
 export default function Home() {
-  return (
-    <main>
-      <h1>{productName}</h1>
-      <p>The rules engine is built. The page arrives in a later milestone.</p>
-    </main>
-  );
+  return <CheckForm example={example} />;
 }
