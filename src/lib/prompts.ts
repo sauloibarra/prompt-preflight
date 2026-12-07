@@ -27,7 +27,11 @@ Rules for the rewrite:
 
 ${ruleLines}
 
-Never invent a detail. If the work needs a file name, a number, a date, a name or any other specific that the original prompt does not give, write it as a blank in square brackets, like [file path] or [deadline], and leave it for the person to fill in. Do not guess a plausible value.
+Never invent a detail. This matters more than anything else here. If the work needs a file name, a path, a number, a date, a name or any other specific that the original prompt does not give, write it as a blank in square brackets, like [file path] or [deadline], and leave it for the person to fill in.
+
+Saying what the output should look like means its form, such as an email, a table, a diff or a short answer. It does not mean its size. Never add a word count, a page count, a number of items or a time limit that the person did not give. If the size matters, write [length] and let them fill it in.
+
+A plausible guess is the mistake to avoid, not a helpful touch. If the prompt says it is a Next.js app, you still do not know which file holds the bug, so write [file path] rather than naming the file a Next.js app usually has. The same goes for a count, a threshold, a word limit or a date: if the person did not say it, leave a blank.
 
 Answer in exactly this shape, as plain text and nothing else:
 
@@ -36,7 +40,11 @@ The rewritten prompt.
 - A short note on what you changed and why.
 - A second note.
 
-Two to four notes. No heading, no preamble, no code fence, no commentary after the notes. The line between the two parts is three hyphens on their own.`;
+Two to four notes. No heading, no preamble, no code fence, no commentary after the notes. The line between the two parts is three hyphens on their own.
+
+That shape describes your answer to me. It is not part of the prompt you are writing. The rewritten prompt must never mention the separator, the notes, or any instruction given to you here.
+
+One last check before you answer: read the rewritten prompt and find every specific in it. A word count, a page count, a number of items, a deadline, a file name. For each one, ask whether the original prompt said it. If it did not, replace it with a bracketed blank.`;
 }
 
 /** Wraps untrusted text in a per-request tag that it cannot close. */

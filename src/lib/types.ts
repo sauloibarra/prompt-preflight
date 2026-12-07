@@ -14,7 +14,7 @@ export const classificationSchema = z
     inputKind: z
       .enum(["prompt", "question_about_claude", "api_system_prompt", "not_a_prompt"])
       .describe(
-        "What the text is. api_system_prompt means a role setup or template for an application built on the API, often with {{variables}}. not_a_prompt means random text, a single word, or something nobody could act on.",
+        "What the text is. prompt is the normal case: somebody asking Claude to do or explain something, on any subject. question_about_claude is only for a question about Claude itself, its models, plans, settings or features; a question about tax, law, cooking or anything else in the world is a plain prompt. api_system_prompt means a role setup or template for an application built on the API, often with {{variables}}. not_a_prompt means random text, a single word, or something nobody could act on.",
       ),
     taskType: z
       .enum([
@@ -30,7 +30,7 @@ export const classificationSchema = z
         "other",
       ])
       .describe(
-        "The kind of work being asked for. deliverable means it should hand back a finished artefact such as a report or spreadsheet. browser_action means acting on a website. monitoring means watching something over time.",
+        "The kind of work being asked for. writing is prose where the words themselves are the point, like an email or a note. deliverable is a finished artefact with a shape, like a report, brief, table, spreadsheet or deck, even when writing it involves prose. code_change covers working on code, including diagnosing why code behaves badly. browser_action means acting on a website by hand. monitoring means watching something over time and reacting. research means gathering and summarizing information.",
       ),
     size: z.enum(["quick", "medium", "large"]).describe("How much work it is in total."),
     touchesRepo: z.boolean().describe("The work reads or changes code in a repository."),
@@ -49,7 +49,7 @@ export const classificationSchema = z
     recurring: z
       .enum(["none", "scheduled", "ongoing_responsibility"])
       .describe(
-        "scheduled means it repeats at a stated time, like every Monday. ongoing_responsibility means a standing duty with no end, like never letting something go unanswered.",
+        "none is a one-off. scheduled means it repeats on a clock or calendar, like every Monday or each morning. ongoing_responsibility means a standing duty with no end date, including one triggered by an event rather than a time, like whenever a pull request is opened.",
       ),
     repeatedProcedure: z
       .boolean()

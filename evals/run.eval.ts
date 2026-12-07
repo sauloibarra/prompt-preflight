@@ -21,7 +21,19 @@ import { costReport, median, percentile, type CallRecord } from "./report";
  *  - evals/blind-review.md, for a person to score the rewrites by hand
  */
 
-const calls: CallRecord[] = [];
+const reportLines: string[] = [];
+
+/** Goes to the terminal and to evals/report.txt, so a long run is never lost. */
+function log(line: string): void {
+  // eslint-disable-next-line no-console -- the eval report is for a terminal
+  console.log(line);
+  reportLines.push(line);
+}
+
+/** The 40 classification-only probes. Measured, but not a whole check. */
+const probeCalls: CallRecord[] = [];
+/** The 20 end-to-end checks: one classify plus one rewrite each. */
+const checkCalls: CallRecord[] = [];
 const verdictTimes: number[] = [];
 const totalTimes: number[] = [];
 
@@ -68,11 +80,11 @@ describe("evals (these spend API credits)", () => {
         const ms = Date.now() - startedAt;
 
         if (outcome.status !== "ok") {
-          calls.push({ model: config.classifyModel, usage: outcome.usage, ms });
+          probeCalls.push({ model: config.classifyModel, usage: outcome.usage, ms });
           return { ok: false, label: outcome.status };
         }
 
-        calls.push({ model: config.classifyModel, usage: outcome.usage, ms });
+        probeCalls.push({ model: config.classifyModel, usage: outcome.usage, ms });
 
         const wrong = scoredFields.filter(
           (field) => outcome.classification[field] !== testCase.expect[field],
@@ -101,13 +113,13 @@ describe("evals (these spend API credits)", () => {
       const passed = results.filter((result) => result.ok).length;
       const rate = passed / results.length;
 
-      console.log("\nClassification: " + passed + "/" + results.length + " exact on all four fields");
+      log("\nClassification: " + passed + "/" + results.length + " exact on all four fields");
       for (const [field, count] of [...fieldMisses].sort((a, b) => b[1] - a[1])) {
-        console.log("  " + field + " wrong " + count + " times");
+        log("  " + field + " wrong " + count + " times");
       }
       if (misses.length > 0) {
-        console.log("Misses:");
-        for (const miss of misses) console.log(miss);
+        log("Misses:");
+        for (const miss of misses) log(miss);
       }
 
       expect(rate).toBeGreaterThanOrEqual(0.9);
@@ -137,7 +149,8 @@ describe("evals (these spend API credits)", () => {
         if (measured !== undefined) {
           verdictTimes.push(measured.msToVerdict);
           totalTimes.push(measured.msTotal);
-          calls.push({ model: config.rewriteModel, usage: measured.rewrite, ms: measured.msTotal });
+          checkCalls.push({ model: config.classifyModel, usage: measured.classify, ms: measured.msToVerdict });
+          checkCalls.push({ model: config.rewriteModel, usage: measured.rewrite, ms: measured.msTotal });
         }
 
         const done = events.find((event) => event.type === "done");
@@ -182,14 +195,14 @@ describe("evals (these spend API credits)", () => {
         );
       });
 
-      console.log("\nRewrites: " + rewriteCases.length + " run");
-      console.log("  invented a specific: " + invented.length);
-      for (const line of invented) console.log(line);
-      console.log(
+      log("\nRewrites: " + rewriteCases.length + " run");
+      log("  invented a specific: " + invented.length);
+      for (const line of invented) log(line);
+      log(
         "  underspecified prompts with no blank left: " + missingBlanks + " (a soft signal, not a failure)",
       );
-      console.log("  verdict ms: median " + median(verdictTimes) + ", p90 " + percentile(verdictTimes, 0.9));
-      console.log("  whole check ms: median " + median(totalTimes) + ", p90 " + percentile(totalTimes, 0.9));
+      log("  verdict ms: median " + median(verdictTimes) + ", p90 " + percentile(verdictTimes, 0.9));
+      log("  whole check ms: median " + median(totalTimes) + ", p90 " + percentile(totalTimes, 0.9));
 
       writeFileSync(
         "evals/blind-review.md",
@@ -206,7 +219,7 @@ describe("evals (these spend API credits)", () => {
         ].join("\n"),
         "utf8",
       );
-      console.log("  wrote evals/blind-review.md for a person to score");
+      log("  wrote evals/blind-review.md for a person to score");
 
       // Inventing a detail is the one failure that makes a rewrite harmful,
       // so it is a hard gate rather than a reported number.
@@ -218,11 +231,20 @@ describe("evals (these spend API credits)", () => {
 });
 
 afterAll(() => {
-  if (calls.length === 0) return;
+  if (checkCalls.length === 0 && probeCalls.length === 0) {
+    writeFileSync("evals/report.txt", reportLines.join("\n") + "\n", "utf8");
+    return;
+  }
   const checks = Math.max(verdictTimes.length, 1);
-  console.log("\nMeasured cost (list prices, no caching assumed):");
-  console.log(costReport(calls, checks));
-  console.log(
+  log("\nMeasured cost (list prices, no caching assumed).");
+  log("A check is one classify plus one rewrite, which is what a visitor costs:");
+  log(costReport(checkCalls, checks));
+  if (probeCalls.length > 0) {
+    log("\nThe classification probes, measured separately and not part of a check:");
+    log(costReport(probeCalls, probeCalls.length));
+  }
+  log(
     "\nPut the per-check figure in the ADR cost table and in MEASURED_COST_PER_CHECK_USD.",
   );
+  writeFileSync("evals/report.txt", reportLines.join("\n") + "\n", "utf8");
 });

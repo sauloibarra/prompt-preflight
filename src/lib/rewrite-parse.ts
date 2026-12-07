@@ -39,6 +39,22 @@ function withoutBlanks(text: string): string {
   return text.replace(bracketBlank, " ");
 }
 
+/**
+ * Numbering in a list is structure, not a fact the rewrite made up. "1." at the
+ * start of a line is not the same kind of thing as "40 files".
+ */
+function withoutListMarkers(text: string): string {
+  return text.replace(/^[ \t]*(?:[-*>#]+[ \t]*)?\d+[.)][ \t]+/gm, "");
+}
+
+/**
+ * "step 2" points at a step the rewrite itself just wrote. It is a cross
+ * reference inside the prompt, not a fact invented about the world.
+ */
+function withoutSelfReferences(text: string): string {
+  return text.replace(/\b(step|phase|stage|item|point|option)s?\s+\d+/gi, "$1");
+}
+
 function normalizeNumber(value: string): string {
   return value.replace(/[,\s]/g, "");
 }
@@ -54,10 +70,14 @@ function normalizeNumber(value: string): string {
  */
 export function findInventedSpecifics(original: string, rewrite: string): string[] {
   const haystack = original.toLowerCase();
-  const text = withoutBlanks(rewrite);
+  const text = withoutSelfReferences(withoutListMarkers(withoutBlanks(rewrite)));
   const invented = new Set<string>();
 
-  const numbers = text.match(/\b\d[\d,]*(?:\.\d+)?\b/g) ?? [];
+  const numbers = (text.match(/\b\d[\d,]*(?:\.\d+)?\b/g) ?? []).filter(
+    // A bare zero is almost always a status code or a count of nothing, never
+    // a detail somebody could act on wrongly.
+    (value) => value !== "0",
+  );
   for (const number of numbers) {
     const wanted = normalizeNumber(number);
     const inOriginal = (haystack.match(/\b\d[\d,]*(?:\.\d+)?\b/g) ?? []).some(
@@ -72,9 +92,11 @@ export function findInventedSpecifics(original: string, rewrite: string): string
     if (!haystack.includes(file.toLowerCase())) invented.add(file);
   }
 
+  // Case-sensitive on purpose. Matching case-insensitively makes every
+  // ordinary "may" in a sentence look like an invented month.
   const months =
     text.match(
-      /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/gi,
+      /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g,
     ) ?? [];
   for (const month of months) {
     if (!haystack.includes(month.toLowerCase())) invented.add(month);

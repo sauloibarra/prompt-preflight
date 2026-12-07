@@ -106,16 +106,22 @@ Rules are hardcoded data in the repo. They change only through a pull request. (
 
 The credits cover the Messages API, the Message Batches API, the Console Playground, Claude Managed Agents and the Claude Agent SDK. They do not cover interactive Claude Code, extra usage inside the Claude apps, or Bedrock, Vertex and Foundry. Anything else in the linked organization that uses those surfaces draws on the same balance.
 
-*Cost estimate (about 7k input tokens and 1.3k output tokens across both calls; no caching benefit assumed, because the default cache lasts 5 minutes and a low-traffic site will rarely hit it; list prices as of 2026-12-06):*
+*Measured on 2026-12-06 over 20 end-to-end checks, each one classify call plus one rewrite call, on Haiku 5.5 at low effort for call 1 and the model default for call 2. No caching benefit, because the default cache lasts 5 minutes and a low-traffic site rarely hits it. List prices as of 2026-12-06:*
 
-Treat both figures as a floor rather than an estimate, for two reasons. Thinking is on by default on Haiku 5.5 and cannot be disabled above `high` effort, and thinking tokens are billed as output, so the 1.3k output figure is the part of the output that is visible. Claude 4.7 and later also use a tokenizer that produces roughly 30% more tokens for the same text than earlier models. The numbers below stay marked unverified until M2 measures a real call.
+A check measured about 2,300 input and 280 output tokens for call 1, and about 1,100 input and 600 output tokens for call 2. Thinking is on by default on Haiku 5.5 and is billed as output; it measured about 177 tokens a check, so the worry that it would quietly dominate the bill did not materialise at low effort.
 
-| Setup | Approx. cost per check | Checks per $200 |
+| Setup | Cost per check | Checks per $200 |
 |---|---|---|
-| Haiku 5.5 for both calls | about $0.0015 | roughly 130,000 |
-| Haiku classify, Sonnet 5.5 rewrite | about $0.018 | roughly 11,000 |
+| Haiku 5.5 for both calls (measured) | $0.00078 | about 255,000 |
+| Haiku classify, Sonnet 5.5 rewrite (derived) | about $0.0086 | about 23,000 |
 
-Estimates. Claude Code measures real token counts in M2 and updates this table.
+The first row is measured. The second applies Sonnet list prices to the token
+counts measured for call 2, so it is arithmetic on real numbers rather than a
+measurement of its own, and it would need its own run to confirm.
+
+Both are cheaper than the estimates this table used to carry, $0.0015 and
+$0.018. The estimate overshot because it assumed a larger prompt than the two
+calls actually send.
 
 *Rejected for v1:* Vercel AI Gateway with Vercel-billed credits. It has real budgets (HTTP 402 at the limit), but it would not draw on the API credits Saul already pays for.
 
@@ -127,7 +133,7 @@ Estimates. Claude Code measures real token counts in M2 and updates this table.
 2. Call 1 is schema-constrained. Call 2 has a system prompt that only rewrites prompts. The endpoint is not a free general chatbot.
 3. **Per-IP rate limit in app code**, using the key-value store. Default 10 checks per hour. This works on any Vercel plan.
    Vercel now has first-party rate limiting as well: `checkRateLimit()` from `@vercel/firewall`, backed by a firewall rule, with windows from 10 to 3,600 seconds and the client IP as the default key. An hourly per-IP limit is expressible there, so "the platform option is too coarse" is no longer the reason to keep this in app code. Two reasons remain. Vercel's counters are tracked per region, so traffic matching one key across several regions can exceed the configured limit in total, and the daily budget cap needs a single global counter whatever happens to the per-IP limit. The in-code limit also stays testable without deploying. Verify which plans include the firewall rate limiting before reaching for it.
-4. **Daily cap computed from the budget.** `dailyCap = floor(MONTHLY_BUDGET_USD / 31 / measuredCostPerCheck)`. With a $150 budget that is about 3,200 a day on Haiku, or about 270 a day with a Sonnet rewrite.
+4. **Daily cap computed from the budget.** `dailyCap = floor(MONTHLY_BUDGET_USD / 31 / measuredCostPerCheck)`. At the measured $0.00078 a check, a $150 budget gives about 6,200 a day on Haiku, or about 560 a day with a Sonnet rewrite.
 5. **Friendly limits.** When a limit is hit or the API returns a billing or quota error, the output area shows a short plain message. No error page.
 6. Optional extra: a bot check on the submit button. First choice is Cloudflare Turnstile, since Saul has a Cloudflare account. Its docs say the free plan covers unlimited challenges and that it works without hosting on or proxying through Cloudflare. Second choice is Vercel's own bot protection. Not required for launch.
 
@@ -274,3 +280,33 @@ fixtures. No UI and no model call. What it changed in this ADR and in `SPEC.md`:
 - Two build-time notes for M2, from the API docs: Haiku 5.5 rejects a
   non-default `temperature`, `top_p` or `top_k`, and it drops assistant prefill.
   The call-2 design avoids prefill already.
+
+
+## 9. What the build found (M2, 2026-12-06)
+
+M2 built both model calls, the streaming route and the evals. What running the
+evals changed:
+
+- **The cost table is now measured rather than estimated**, and a check costs
+  about half what this ADR assumed. See D6.
+- **Call 1 needed its fields described.** Accuracy on the four scored fields
+  started at 80% and reached 92.5% once the schema said what each value means.
+  The worst gap was `question_about_claude`, which had no description at all, so
+  the model applied it to any question, including one about sales tax. No rule
+  changed; the model simply could not see what the fields meant.
+- **Call 2 invented specifics until it was told the exact failure.** It named a
+  file the prompt never mentioned, and it kept adding word counts nobody asked
+  for. Two of Preflight's own rewrite rules were pulling against each other:
+  "say what the output should look like" pulled toward inventing a length. The
+  prompt now separates the form of an output from its size.
+- **The screen that catches invented specifics produced four kinds of false
+  positive** before it could be trusted: numbered list markers, the word "may"
+  read as the month, a rewrite referring to its own steps, and "exits with
+  status 0". Anyone reading a future eval result should check a flagged item
+  against the text before believing it.
+- **Time to verdict measured about 1.7 seconds median**, inside the 2 second
+  target, with a whole check about 5.4 seconds.
+
+Still open: nobody has scored the blind rewrite review, which is the only
+measure of whether a rewrite is actually better than what the person wrote. Each
+run writes `evals/blind-review.md` for that.

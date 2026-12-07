@@ -65,6 +65,43 @@ describe("findInventedSpecifics", () => {
     expect(findInventedSpecifics("Do it soon", "Do it by March")).toContain("March");
   });
 
+  it("does not read list numbering as an invented number", () => {
+    const rewrite = [
+      "Do this in order:",
+      "1. Open the file.",
+      "2. Change the thing.",
+      "3) Run the tests.",
+      "- 4. A nested one.",
+    ].join("\n");
+    expect(findInventedSpecifics("Do the thing in order", rewrite)).toEqual([]);
+  });
+
+  it("still catches a real number in the middle of a line", () => {
+    expect(findInventedSpecifics("Summarize the tickets", "Summarize the top 25 tickets")).toContain(
+      "25",
+    );
+  });
+
+  it("does not read a reference to its own steps as an invented number", () => {
+    const rewrite = [
+      "Do this:",
+      "1. Measure first.",
+      "2. Propose fixes.",
+      "",
+      "Reply with the step 1 findings and the step 2 proposal.",
+    ].join("\n");
+    expect(findInventedSpecifics("Make the dashboard faster", rewrite)).toEqual([]);
+  });
+
+  it("does not read the ordinary word may as an invented month", () => {
+    const rewrite = "Confirm the range first, because I may want a different window.";
+    expect(findInventedSpecifics("Summarize last week", rewrite)).toEqual([]);
+  });
+
+  it("still catches a real month", () => {
+    expect(findInventedSpecifics("Do it soon", "Deliver it by May 14")).toContain("May");
+  });
+
   it("does not read e.g. as a file name", () => {
     expect(findInventedSpecifics("Explain it", "Explain it, e.g. with an example")).toEqual([]);
   });
