@@ -495,4 +495,171 @@ export const fixtures: readonly Fixture[] = [
       alternate: true,
     },
   },
+
+  // --- Boundaries, where two rules compete ----------------------------------
+  // The nine SPEC 6.1 still owed. Coverage was already complete, so these pin
+  // the places where one rule beats another, which is what quietly changes
+  // when a priority or a condition is edited.
+  {
+    name: "scheduled work that lives in a repo",
+    prompt: "Every Monday, run the dependency audit in this repo and open issues for what it finds",
+    classification: classify({
+      taskType: "code_change",
+      touchesRepo: true,
+      recurring: "scheduled",
+      size: "medium",
+      reasoningDifficulty: "medium",
+      hasVerifiableCheck: true,
+    }),
+    expect: {
+      // Where the work lives beats when it happens, and the schedule comes
+      // back as an upgrade rather than as a different product.
+      product: "product.claude_code.task_type",
+      model: "model.sonnet.code",
+      effort: "effort.model_default",
+      upgrades: ["upgrade.scheduled_task"],
+    },
+  },
+  {
+    name: "coding work that has to go through a site with no connector",
+    prompt: "Our deploy dashboard has no API. Read yesterday's failures off it and patch the retry logic",
+    classification: classify({
+      taskType: "code_change",
+      touchesRepo: true,
+      needsWebsiteWithoutConnector: true,
+      size: "medium",
+      reasoningDifficulty: "medium",
+    }),
+    expect: {
+      // The only way in wins, even over a repository.
+      product: "product.claude_in_chrome.no_connector",
+      model: "model.sonnet.general",
+      warnings: ["warning.chrome_risk"],
+      absent: ["model.sonnet.code"],
+    },
+  },
+  {
+    name: "the same flow, on a site that has no connector",
+    prompt: "Click through the five publish steps in our supplier's portal",
+    classification: classify({
+      taskType: "browser_action",
+      needsOutsideService: true,
+      needsWebsiteWithoutConnector: true,
+    }),
+    expect: {
+      product: "product.claude_in_chrome.no_connector",
+      warnings: ["warning.chrome_risk"],
+      // No point suggesting a connector for a service that has none.
+      upgrades: [],
+      absent: ["upgrade.mcp"],
+    },
+  },
+  {
+    name: "a standing duty that is not monitoring",
+    prompt: "From now on, turn each closed deal into a one-page case study",
+    classification: classify({
+      taskType: "deliverable",
+      recurring: "ongoing_responsibility",
+      size: "medium",
+      reasoningDifficulty: "medium",
+    }),
+    expect: {
+      // Duet needs monitoring, projects need a repository, and a standing duty
+      // is not a schedule, so the scheduled-task upgrade stays away.
+      product: "product.claude_task.deliverable",
+      upgrades: [],
+      absent: ["upgrade.scheduled_task", "product.claude_duet"],
+    },
+  },
+  {
+    name: "more warnings than the page shows",
+    prompt: "Copy our signed contracts out of the client portal into the finance folder; the figures must match exactly",
+    classification: classify({
+      taskType: "deliverable",
+      needsWebsiteWithoutConnector: true,
+      needsLocalFiles: true,
+      correctnessCritical: true,
+      size: "medium",
+      reasoningDifficulty: "medium",
+    }),
+    expect: {
+      product: "product.claude_in_chrome.no_connector",
+      effort: "effort.max",
+      upgrades: ["upgrade.project"],
+      // Three warnings match. The page shows two, and the quietest one goes.
+      warnings: ["warning.chrome_risk", "warning.max_effort_is_slower"],
+      absent: ["warning.local_files_need_desktop"],
+    },
+  },
+  {
+    name: "a quick question that still needs thought",
+    prompt: "Is it cheaper to run this job hourly or to keep a worker warm?",
+    classification: classify({
+      taskType: "question",
+      size: "quick",
+      reasoningDifficulty: "high",
+    }),
+    expect: {
+      // Short is not the same as easy, so the effort goes up rather than down.
+      product: "product.claude_chat",
+      model: "model.opus.general",
+      effort: "effort.raise",
+      notes: ["effort.note.lower_effort_before_smaller_model"],
+      absent: ["effort.low_or_medium", "model.note.haiku_is_for_speed"],
+    },
+  },
+  {
+    name: "a review that has to be right",
+    prompt: "Review this payments change before it ships; a mistake here moves real money",
+    classification: classify({
+      taskType: "code_review",
+      touchesRepo: true,
+      correctnessCritical: true,
+      size: "medium",
+      reasoningDifficulty: "medium",
+    }),
+    expect: {
+      product: "product.claude_code.task_type",
+      model: "model.sonnet.code",
+      effortLabel: EFFORT.max,
+      effort: "effort.max",
+      upgrades: ["upgrade.subagent"],
+      warnings: ["warning.max_effort_is_slower"],
+    },
+  },
+  {
+    name: "an ambiguous request with no second reading",
+    prompt: "Sort out the billing page",
+    classification: classify({
+      taskType: "code_change",
+      touchesRepo: true,
+      ambiguity: "high",
+      missing: ["what is wrong with it"],
+    }),
+    expect: {
+      // Call 1 found it ambiguous but offered no other reading, so Preflight
+      // says nothing rather than inventing one.
+      product: "product.claude_code.task_type",
+      alternate: false,
+    },
+  },
+  {
+    name: "a system prompt that is also about code",
+    prompt: "You are a code review bot for {{repo}}. Review the diff and reply with findings.",
+    classification: classify({
+      inputKind: "api_system_prompt",
+      taskType: "code_review",
+      touchesRepo: true,
+      size: "medium",
+      reasoningDifficulty: "medium",
+    }),
+    expect: {
+      // What the text is beats what it is about. No rewrite, and no model or
+      // effort line, because neither applies to a prompt for the API.
+      product: "product.api_system_prompt",
+      model: null,
+      effort: null,
+      rewrite: false,
+    },
+  },
 ];

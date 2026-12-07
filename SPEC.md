@@ -260,8 +260,12 @@ Hand-written `Classification` fixtures must map to these verdicts:
 
 Add at least 30 more before launch. Every rule must be hit by at least one fixture.
 
-M1 ships 31 fixtures: these ten plus twenty-one more, which is what it takes to
-reach every rule in the seed rulebook. Nine more are still owed before launch.
+There are 40: these ten, twenty-one more that between them reach every rule in
+the seed rulebook, and nine that pin the places where one rule beats another.
+The last nine exist because coverage was already complete and priorities are
+what quietly change: drop Claude in Chrome below Claude Code and five fixtures
+fail by name.
+
 Coverage is enforced rather than trusted: `tests/coverage.test.ts` fails when
 any rule goes unreached, so a new rule without a fixture breaks the build.
 

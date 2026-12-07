@@ -85,7 +85,12 @@ page names every stale rule.
 SPEC section 7 names and added five response headers in `next.config.ts`,
 which `tests/headers.test.ts` covers.
 
-165 tests pass. 85 files.
+The last nine fixtures SPEC 6.1 owed are in, bringing it to 40. They pin
+boundaries rather than coverage, which was already complete: which product wins
+when two could, that a standing duty is not a schedule, and that the page drops
+the quietest warning when three match.
+
+174 tests pass. 85 files.
 
 ## What is left
 
@@ -95,8 +100,6 @@ is the owner's to take.
 
 ## Owed, and easy to forget
 
-- **Nine more fixtures.** SPEC 6.1 wants the ten named cases plus thirty more
-  before launch. There are 31 in total, so 21 of the thirty are written.
 - **The blind rewrite review.** `npm run evals` writes
   `evals/blind-review.md` with twenty original-and-rewrite pairs. A person has to
   score it; the target is that the rewrite wins or ties 85% of the time. Nobody
@@ -105,10 +108,9 @@ is the owner's to take.
   production log sample to confirm no prompt text is ever logged. A test enforces
   the codebase half. The log half needs live traffic, so it is still open, and
   the security review records it as the one thing still owed.
-- **Three owner decisions** in ADR section 3 are still at their defaults: the
-  name, the repo going public under MIT, and the monthly budget. M6 acted on the
-  licence half of the second one by shipping `LICENSE`; the repository is still
-  private.
+- **Two owner decisions** in ADR section 3 are still at their defaults: the
+  name, and the monthly budget. The third is settled: the repository went public
+  under MIT on 2026-12-07, which is decision 2's default taken.
 
 ## Things that will catch you out
 

@@ -362,5 +362,12 @@ review that SPEC section 7 puts in front of launch. The review is in
   left out on purpose: Next.js inlines its own scripts, so a real policy needs
   a nonce on every response, which would make both pages dynamic to protect a
   page that embeds nothing and stores nothing.
-- **Decision 2's default was taken** for the licence: MIT, in `LICENSE`.
-  Turning the repository public is one action and is still the owner's to make.
+- **Decision 2 is settled, both halves.** MIT, in `LICENSE`, and the repository
+  went public on 2026-12-07 on the owner's word. Decisions 1 and 3, the name and
+  the monthly budget, are still at their defaults.
+- **The last nine fixtures SPEC 6.1 owed are in**, bringing it to 40. Coverage
+  was already complete, so they pin boundaries instead: which product wins when
+  two could, that a standing duty is not a schedule, that "quick" is not the
+  same as "easy", and that the page drops the quietest warning when three
+  match. Dropping Claude in Chrome below Claude Code fails five of them by
+  name, which is what they are for.
