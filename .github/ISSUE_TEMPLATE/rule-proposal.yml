@@ -1,0 +1,75 @@
+name: Rule proposal
+description: Propose a rule, or report one that has gone out of date.
+title: "Rule: "
+labels: ["rule"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every rule carries the page it came from, so a proposal needs a source.
+        If no public page states it, say so: it can still go in, marked as
+        Preflight's own rule rather than as Anthropic's guidance.
+
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim, in one sentence
+      description: What the rule would tell somebody. Plain words, no jargon.
+      placeholder: Claude Code runs in the terminal, the desktop app, an IDE, or on the web.
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: The page that states it. Open it and check that it says this before filing.
+      placeholder: https://docs.claude.com/...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tier
+    attributes:
+      label: What kind of source is it
+      options:
+        - Anthropic documentation or Help Center
+        - Anthropic blog or Academy
+        - A named community expert
+        - No public source, this is a judgement call
+    validations:
+      required: true
+
+  - type: textarea
+    id: when
+    attributes:
+      label: When should it apply
+      description: >
+        Which prompts this is about: the kind of work, the size, whether it
+        touches code, anything else that tells it apart.
+      placeholder: Prompts that change code in a repository and are a one-off rather than a standing job.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would it decide
+      options:
+        - Which product to use
+        - Which model to use
+        - Which effort level to use
+        - An upgrade worth making
+        - A warning worth reading
+        - How the rewrite should be written
+        - A rule that is now wrong or out of date
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: A rule it would replace, a quote from the page, what it changes about the advice.
+    validations:
+      required: false

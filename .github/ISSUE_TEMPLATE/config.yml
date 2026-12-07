@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: What the rules currently say
+    url: https://prompt-preflight-arise-technology-team.vercel.app/changelog
+    about: Every rule, what it rests on, and when it was last checked.
