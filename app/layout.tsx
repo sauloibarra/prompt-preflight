@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Archivo, Source_Serif_4 } from "next/font/google";
 import { meta as rulebookMeta } from "@rulebook/index";
 import { productName } from "@/lib/config";
 import { formatDate } from "@/lib/freshness";
 import { themeScript } from "@/lib/theme";
-import { MarkIcon } from "./icons";
-import { ThemeToggle } from "./theme-toggle";
+import { Masthead } from "./masthead";
 import "./globals.css";
 
 /**
@@ -48,15 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <div className="page">
-          <header className="masthead">
-            <Link className="wordmark" href="/">
-              <span className="wordmark-mark" aria-hidden="true">
-                <MarkIcon />
-              </span>
-              {productName}
-            </Link>
-            <ThemeToggle />
-          </header>
+          <Masthead />
 
           {children}
 
