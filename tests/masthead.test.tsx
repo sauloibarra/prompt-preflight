@@ -1,34 +1,79 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Masthead } from "../app/masthead";
-import { homeSiteName, homeSiteUrl } from "@/lib/config";
+import { readHomeSite } from "@/lib/config";
+import type { EnvLike } from "@/lib/env";
 
 /**
  * The tool is reached from the site that links to it, and a visitor who lands
  * here has no way back except the browser's own. The header is on every page,
- * so the way back belongs there. This renders the real component, because a
- * link nobody can see is no way back at all.
+ * so the way back belongs there.
+ *
+ * Nothing is hardcoded: the address comes from the host, and a copy of this
+ * public repository that sets nothing gets no link rather than one pointing at
+ * the site this copy was built for.
  */
-const html = renderToStaticMarkup(<Masthead />);
+const site = {
+  NEXT_PUBLIC_PREFLIGHT_HOME_NAME: "Example Co",
+  NEXT_PUBLIC_PREFLIGHT_HOME_URL: "https://example.com",
+} satisfies EnvLike;
 
-/** A fork sets its own site, and must not fail this suite for doing so. */
-const overridden = process.env["NEXT_PUBLIC_PREFLIGHT_HOME_URL"] !== undefined;
-
-describe("the way back to the site that links here", () => {
-  it("is an anchor to the site in the header", () => {
-    expect(html).toContain(`href="${homeSiteUrl}"`);
-    expect(homeSiteUrl).toMatch(/^https:\/\//);
+describe("reading the site from the environment", () => {
+  it("takes the name and address the host gives", () => {
+    expect(readHomeSite(site)).toEqual({ name: "Example Co", url: "https://example.com" });
   });
 
-  it.skipIf(overridden)("points at the site this one is linked from by default", () => {
-    expect(homeSiteUrl).toBe("https://arisetechco.com");
+  it("gives nothing when the host says nothing, so a fork ships no link", () => {
+    expect(readHomeSite({})).toBeUndefined();
   });
 
-  it("names the site, so the link says where it goes", () => {
-    expect(html).toContain(homeSiteName);
+  it("treats an empty or blank address as no link, not as an empty one", () => {
+    // `??` would have let these through, and an empty href is a link that
+    // looks clickable and goes nowhere.
+    expect(readHomeSite({ NEXT_PUBLIC_PREFLIGHT_HOME_URL: "" })).toBeUndefined();
+    expect(readHomeSite({ NEXT_PUBLIC_PREFLIGHT_HOME_URL: "   " })).toBeUndefined();
   });
 
-  it("leaves the wordmark pointing at the check itself", () => {
-    expect(html).toContain('href="/"');
+  it("refuses an address that is not http, whatever it is", () => {
+    expect(readHomeSite({ NEXT_PUBLIC_PREFLIGHT_HOME_URL: "javascript:alert(1)" })).toBeUndefined();
+    expect(readHomeSite({ NEXT_PUBLIC_PREFLIGHT_HOME_URL: "example.com" })).toBeUndefined();
+  });
+
+  it("falls back to the host name when the address has no name beside it", () => {
+    expect(readHomeSite({ NEXT_PUBLIC_PREFLIGHT_HOME_URL: "https://www.example.com/x" })).toEqual({
+      name: "example.com",
+      url: "https://www.example.com/x",
+    });
+  });
+
+  it("trims what the host gives, since a trailing space is invisible", () => {
+    expect(
+      readHomeSite({
+        NEXT_PUBLIC_PREFLIGHT_HOME_NAME: "  Example Co  ",
+        NEXT_PUBLIC_PREFLIGHT_HOME_URL: "  https://example.com  ",
+      }),
+    ).toEqual({ name: "Example Co", url: "https://example.com" });
+  });
+});
+
+describe("the header a visitor sees", () => {
+  const configured = renderToStaticMarkup(<Masthead homeSite={readHomeSite(site)} />);
+  const bare = renderToStaticMarkup(<Masthead homeSite={undefined} />);
+
+  it("shows the way out as an anchor to the site, named", () => {
+    expect(configured).toContain('href="https://example.com"');
+    expect(configured).toContain("Example Co");
+  });
+
+  it("shows no way out at all when no site is configured", () => {
+    expect(bare).not.toContain("home-link");
+    expect(bare).not.toContain("<nav");
+  });
+
+  it("keeps the rest of the header either way", () => {
+    for (const html of [configured, bare]) {
+      expect(html).toContain('href="/"');
+      expect(html).toContain("theme-toggle");
+    }
   });
 });
