@@ -11,9 +11,16 @@ import { homeSiteName, homeSiteUrl } from "@/lib/config";
  */
 const html = renderToStaticMarkup(<Masthead />);
 
+/** A fork sets its own site, and must not fail this suite for doing so. */
+const overridden = process.env["NEXT_PUBLIC_PREFLIGHT_HOME_URL"] !== undefined;
+
 describe("the way back to the site that links here", () => {
   it("is an anchor to the site in the header", () => {
     expect(html).toContain(`href="${homeSiteUrl}"`);
+    expect(homeSiteUrl).toMatch(/^https:\/\//);
+  });
+
+  it.skipIf(overridden)("points at the site this one is linked from by default", () => {
     expect(homeSiteUrl).toBe("https://arisetechco.com");
   });
 

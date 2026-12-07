@@ -69,6 +69,13 @@ Copy `.env.example` to `.env.local` and fill in the API key. The site builds and
 the page renders without one; only the check itself needs it. `npm run evals`
 spends real credit and is deliberately outside `npm run check`.
 
+If you fork this, change two values before you deploy. The header carries a link
+back out to the site this one is linked from, and it falls back to that site
+when nothing overrides it, so set `NEXT_PUBLIC_PREFLIGHT_HOME_NAME` and
+`NEXT_PUBLIC_PREFLIGHT_HOME_URL` to your own, or delete the `home-link` anchor
+in `app/masthead.tsx`. `NEXT_PUBLIC_PREFLIGHT_NAME` renames the product the same
+way. Both are read at build time, so set them in the host's build environment.
+
 | Path | What is in it |
 |---|---|
 | `rulebook/` | The rules, their sources and the version |
