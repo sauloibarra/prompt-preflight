@@ -14,6 +14,8 @@ export const messages = {
   tooLong: "That is longer than Preflight can check. Trim it and try again.",
   /** Call 1 came back unusable twice. */
   tryAgain: "Something went wrong reading that prompt. Try again.",
+  /** Over the per-IP hourly limit (ADR D7.3). */
+  hourlyLimit: "Hourly limit reached. Try again later.",
   /** Preflight's own daily cap (ADR D7.4). */
   dailyLimit: "Daily limit reached. Try again tomorrow.",
   /** Anything wrong on the API side: credits, auth, rate limit, outage. */

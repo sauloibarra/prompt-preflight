@@ -14,3 +14,9 @@ next-env.d.ts
 # Written by the evals for a person to score.
 evals/blind-review.md
 evals/report.txt
+
+# The Vercel CLI appends a blanket .env* rule when it links the project.
+# .env.example documents the variables a person has to fill in (ADR D9), so
+# keep it visible.
+.env*
+!.env.example

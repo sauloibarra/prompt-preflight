@@ -1,8 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { ipAddress } from "@vercel/functions";
 import { analyze, type AnalyzeEvent } from "@/lib/analyze";
 import { createAnalyst } from "@/lib/claude";
 import { maxPromptChars } from "@/lib/config";
-import { readModelConfig } from "@/lib/env";
+import { readLimitConfig, readModelConfig, type LimitConfig } from "@/lib/env";
+import { createCounters, verdictFor } from "@/lib/limits";
 import { messages } from "@/lib/messages";
 
 /** The SDK needs Node, and the response streams, so nothing is cached. */
@@ -75,6 +77,33 @@ export async function POST(request: Request): Promise<Response> {
 
   if (prompt.length > maxPromptChars) {
     return single({ type: "error", text: messages.tooLong }, 413);
+  }
+
+  // The guardrails run before the API key is touched, so a refused request
+  // spends nothing (ADR D7). A store Preflight cannot read is a server
+  // problem, same as a missing model id.
+  let limits: LimitConfig;
+  try {
+    limits = readLimitConfig();
+  } catch {
+    return single({ type: "error", text: messages.resting }, 503);
+  }
+
+  // A request with no client IP shares one bucket rather than skipping the
+  // limit. That happens in local development, not behind Vercel.
+  const verdict = await verdictFor(
+    limits,
+    createCounters(limits),
+    ipAddress(request) ?? "unknown",
+  );
+  if (verdict === "hourly") {
+    return single({ type: "error", text: messages.hourlyLimit }, 429);
+  }
+  if (verdict === "daily") {
+    return single({ type: "error", text: messages.dailyLimit }, 429);
+  }
+  if (verdict === "unavailable") {
+    return single({ type: "error", text: messages.resting }, 503);
   }
 
   // The key and the model ids come from the environment (ADR D6, D9). A
