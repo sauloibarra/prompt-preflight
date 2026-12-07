@@ -69,6 +69,15 @@ Copy `.env.example` to `.env.local` and fill in the API key. The site builds and
 the page renders without one; only the check itself needs it. `npm run evals`
 spends real credit and is deliberately outside `npm run check`.
 
+The header can carry a link back out to the site this tool is linked from.
+Nothing is hardcoded and there is no default, so a fork ships no such link
+until `NEXT_PUBLIC_PREFLIGHT_HOME_URL` names a site, which is the point: a copy
+of this repository should never advertise somebody else's. The name beside it,
+`NEXT_PUBLIC_PREFLIGHT_HOME_NAME`, is optional and falls back to the address's
+host. `NEXT_PUBLIC_PREFLIGHT_NAME` renames the product the same way. All three
+are read at build time, so set them in the host's build environment and deploy
+for a change to show.
+
 | Path | What is in it |
 |---|---|
 | `rulebook/` | The rules, their sources and the version |
