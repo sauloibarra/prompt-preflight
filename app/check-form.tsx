@@ -4,7 +4,8 @@ import { useCallback, useRef, useState, type FormEvent } from "react";
 import type { AnalyzeEvent } from "@/lib/analyze";
 import { maxPromptChars } from "@/lib/config";
 import { isLinkable, sourceTag } from "@/lib/source-tag";
-import type { Decision, Pick, RuleSource } from "@/lib/types";
+import { formatDate } from "@/lib/freshness";
+import type { CitedSource, Decision, Pick } from "@/lib/types";
 import type { Example } from "./example";
 
 type Phase = "example" | "checking" | "result";
@@ -29,10 +30,15 @@ const empty: Shown = {
   error: null,
 };
 
-/** Model output is rendered as text, never as markup (ADR D9). */
-function Source({ pick, sources }: { pick: Pick; sources: Record<string, RuleSource> }) {
+/** The source behind a line, or nothing if the line cites no rule. */
+function citedSource(pick: Pick, sources: Record<string, CitedSource>): CitedSource | undefined {
   const id = pick.ruleIds.find((ruleId) => sources[ruleId] !== undefined);
-  const source = id === undefined ? undefined : sources[id];
+  return id === undefined ? undefined : sources[id];
+}
+
+/** Model output is rendered as text, never as markup (ADR D9). */
+function Source({ pick, sources }: { pick: Pick; sources: Record<string, CitedSource> }) {
+  const source = citedSource(pick, sources);
   if (source === undefined) return null;
 
   const tag = sourceTag(source);
@@ -51,6 +57,16 @@ function Source({ pick, sources }: { pick: Pick; sources: Record<string, RuleSou
   );
 }
 
+/**
+ * A rule nobody has checked for 45 days says so on the line it decided, rather
+ * than being quietly served as current (ADR D4, SPEC 7, M5).
+ */
+function staleNote(pick: Pick, sources: Record<string, CitedSource>): string | null {
+  const source = citedSource(pick, sources);
+  if (source === undefined || !source.stale) return null;
+  return `Last checked ${formatDate(source.lastVerified)}, so it may be out of date.`;
+}
+
 function Reading({
   label,
   pick,
@@ -58,9 +74,10 @@ function Reading({
 }: {
   label: string;
   pick: Pick | null;
-  sources: Record<string, RuleSource>;
+  sources: Record<string, CitedSource>;
 }) {
   if (pick === null) return null;
+  const stale = staleNote(pick, sources);
   return (
     <div className="reading">
       <span className="reading-label">{label}</span>
@@ -68,6 +85,7 @@ function Reading({
       <Source pick={pick} sources={sources} />
       <p className="reading-why">{pick.why}</p>
       {pick.firstStep === undefined ? null : <p className="reading-step">{pick.firstStep}</p>}
+      {stale === null ? null : <p className="reading-stale">{stale}</p>}
     </div>
   );
 }
@@ -80,7 +98,7 @@ function PickList({
 }: {
   title: string;
   picks: Pick[];
-  sources: Record<string, RuleSource>;
+  sources: Record<string, CitedSource>;
   tone?: "caution";
 }) {
   if (picks.length === 0) return null;
@@ -90,16 +108,20 @@ function PickList({
         <h2 className="panel-title">{title}</h2>
       </div>
       <ul className="list">
-        {picks.map((pick) => (
-          <li key={pick.ruleIds.join("-")}>
-            <span className="item-label">{pick.label}</span>
-            <span className="item-why">{pick.why}</span>
-            {pick.firstStep === undefined ? null : (
-              <span className="item-step">{pick.firstStep}</span>
-            )}{" "}
-            <Source pick={pick} sources={sources} />
-          </li>
-        ))}
+        {picks.map((pick) => {
+          const stale = staleNote(pick, sources);
+          return (
+            <li key={pick.ruleIds.join("-")}>
+              <span className="item-label">{pick.label}</span>
+              <span className="item-why">{pick.why}</span>
+              {pick.firstStep === undefined ? null : (
+                <span className="item-step">{pick.firstStep}</span>
+              )}
+              {stale === null ? null : <span className="item-stale">{stale}</span>}{" "}
+              <Source pick={pick} sources={sources} />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -258,7 +280,9 @@ export function CheckForm({ example }: { example: Example }) {
 
       <div className="result" aria-busy={phase === "checking"}>
         {showingExample ? (
-          <p className="result-mark">An example, so you can see what comes back. Nothing was sent.</p>
+          <p className="result-mark">
+            An example, so you can see what comes back. Nothing was sent.
+          </p>
         ) : null}
 
         {shown.error === null ? null : (
@@ -317,11 +341,7 @@ export function CheckForm({ example }: { example: Example }) {
               </section>
             )}
 
-            <PickList
-              title="Make it stick"
-              picks={decision.upgrades}
-              sources={decision.sources}
-            />
+            <PickList title="Make it stick" picks={decision.upgrades} sources={decision.sources} />
             <PickList
               title="Watch out"
               picks={decision.warnings}

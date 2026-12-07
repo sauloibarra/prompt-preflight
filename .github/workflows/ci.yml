@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The release guard in tests/release.test.ts compares the rulebook
+          # against the commit this branch grew from, so it needs the history.
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22

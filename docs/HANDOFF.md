@@ -4,7 +4,7 @@ Where Preflight stands, written so that somebody picking this up cold, including
 a future session with no memory of building it, can carry on without re-deriving
 anything.
 
-Last updated after M4, 2026-12-07.
+Last updated after M5, 2026-12-07.
 
 ## Read these first, in this order
 
@@ -71,14 +71,17 @@ store. `src/lib/limits.ts` holds the two counters and returns one verdict, which
 the route turns into a message and a status. Both checks run before the Anthropic
 client is constructed, so a refused request never touches the key.
 
-141 tests pass. 76 files.
+**M5, the release cycle.** Two halves. The guard in `tests/release.test.ts`
+compares `/rulebook` against the commit the branch grew from and fails the check
+when a rule's wording changed without a new `lastVerified`, or when the rulebook
+changed without a version bump and a `CHANGELOG.md` line. The marker: `decide`
+now sends `lastVerified` and a decided `stale` with every cited source, so a rule
+past 45 days says so on the line of the verdict it decided, and the changelog
+page names every stale rule.
+
+163 tests pass. 79 files.
 
 ## What is left
-
-**M5, the release cycle.** CI that fails a pull request changing a rule without
-updating its `lastVerified`, or changing the rulebook without a version bump and
-a `CHANGELOG.md` line. The stale marker for rules older than 45 days has a tested
-helper in `src/lib/freshness.ts` but nothing shows it yet.
 
 **M6, launch.** README, licence, rule-proposal template, and the security review
 that SPEC section 7 now carries as a gate.
@@ -98,6 +101,21 @@ that SPEC section 7 now carries as a gate.
   name, whether the repo goes public under MIT, and the monthly budget.
 
 ## Things that will catch you out
+
+**A rulebook change now has to pay for itself.** Edit a rule's wording and the
+check fails until you set its `lastVerified` to the day you reopened the source.
+Touch `/rulebook` at all and it fails until `RULEBOOK_VERSION` moves and
+`CHANGELOG.md` has a `## Rules X.Y.Z` line for the new version. The guard reads
+rule files as text, because it compares against a git revision rather than the
+working tree, so it needs history: `.github/workflows/ci.yml` checks out with
+`fetch-depth: 0`. With no base commit to compare against, outside CI, it stays
+quiet.
+
+**The freshness marker depends on the date, so the pages rebuild hourly.** `/`
+and `/changelog` both carry `export const revalidate = 3600`. Without it a
+prerendered page would keep claiming every rule is current through exactly the
+quiet stretch the marker is for. Staleness is decided on the server and sent
+with the verdict, never worked out from the visitor's clock.
 
 **The evals spend real money.** `npm run evals` makes 60 API calls. A run costs
 about two cents and takes under a minute. It is deliberately outside CI and

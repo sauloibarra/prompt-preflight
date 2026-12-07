@@ -37,7 +37,9 @@ export const classificationSchema = z
     needsLocalFiles: z.boolean().describe("The work needs files on the person's own computer."),
     needsOutsideService: z
       .boolean()
-      .describe("The work needs data from, or an action in, another service such as a CRM or email."),
+      .describe(
+        "The work needs data from, or an action in, another service such as a CRM or email.",
+      ),
     needsWebsiteWithoutConnector: z
       .boolean()
       .describe(
@@ -62,10 +64,14 @@ export const classificationSchema = z
     longRunning: z.boolean().describe("Likely more than about thirty minutes of unattended work."),
     priorAttemptFailed: z
       .boolean()
-      .describe("The prompt says an earlier attempt went wrong, or that Claude already failed at this."),
+      .describe(
+        "The prompt says an earlier attempt went wrong, or that Claude already failed at this.",
+      ),
     correctnessCritical: z
       .boolean()
-      .describe("Being wrong would cause real harm, such as money, safety, legal or published output."),
+      .describe(
+        "Being wrong would cause real harm, such as money, safety, legal or published output.",
+      ),
     ambiguity: z
       .enum(["low", "medium", "high"])
       .describe("How open the prompt is to being read a different way."),
@@ -75,7 +81,9 @@ export const classificationSchema = z
     missing: z
       .array(z.string())
       .max(5)
-      .describe("Short labels for what the prompt leaves out that the work would need. At most five."),
+      .describe(
+        "Short labels for what the prompt leaves out that the work would need. At most five.",
+      ),
     assumptions: z
       .array(z.string())
       .max(3)
@@ -110,11 +118,7 @@ export type Scalar = string | number | boolean;
 /**
  * How a rule tests one field. A bare scalar means equality.
  */
-export type Matcher =
-  | Scalar
-  | { oneOf: readonly Scalar[] }
-  | { not: Scalar }
-  | { atLeast: string };
+export type Matcher = Scalar | { oneOf: readonly Scalar[] } | { not: Scalar } | { atLeast: string };
 
 /**
  * A rule's condition (SPEC 3.4). Decided values from earlier steps are
@@ -162,6 +166,17 @@ export type Rule = {
   lastVerified: string;
 };
 
+/**
+ * A source as the page receives it: where the claim came from, plus the day
+ * somebody confirmed it and whether that day has passed the freshness window
+ * (ADR D4). Staleness is worked out on the server, so the page shows the same
+ * marker the server decided on.
+ */
+export type CitedSource = RuleSource & {
+  lastVerified: string;
+  stale: boolean;
+};
+
 /** What the browser shows for one line of the verdict (SPEC 3.3). */
 export type Pick = {
   label: string;
@@ -200,5 +215,5 @@ export type Decision = {
    * where each line came from without shipping the whole rulebook to the
    * browser. Keyed by rule id.
    */
-  sources: Record<string, RuleSource>;
+  sources: Record<string, CitedSource>;
 };

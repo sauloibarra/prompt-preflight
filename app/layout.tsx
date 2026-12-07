@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Archivo, Source_Serif_4 } from "next/font/google";
 import { meta as rulebookMeta } from "@rulebook/index";
 import { productName } from "@/lib/config";
+import { formatDate } from "@/lib/freshness";
 import "./globals.css";
 
 /**
@@ -33,17 +34,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-function formatVerified(iso: string): string {
-  const parsed = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${structure.variable} ${prose.variable}`}>
@@ -59,7 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <p>Unofficial. Not affiliated with or endorsed by Anthropic.</p>
             <p>
               <a href="/changelog">
-                Rules v{rulebookMeta.version}, verified {formatVerified(rulebookMeta.verified)}
+                Rules v{rulebookMeta.version}, verified {formatDate(rulebookMeta.verified)}
               </a>
               {". "}
               <a href="/privacy">What happens to your prompt</a>

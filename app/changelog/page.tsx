@@ -4,6 +4,13 @@ import type { Metadata } from "next";
 import { allRules, meta as rulebookMeta } from "@rulebook/index";
 import { OWN_AUTHOR } from "@rulebook/sources";
 import { productName } from "@/lib/config";
+import { formatDate, staleRules } from "@/lib/freshness";
+
+/**
+ * Which rules have gone stale depends on the date, not on a deploy, so the
+ * page is rebuilt hourly rather than frozen at build time (ADR D4).
+ */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: `Rules v${rulebookMeta.version} | ${productName}`,
@@ -26,10 +33,12 @@ export default function Changelog() {
     community: allRules.filter((rule) => rule.source.tier === 3),
   };
 
+  const stale = staleRules(allRules);
+
   return (
     <main className="prose">
       <h1>
-        Rules v{rulebookMeta.version}, verified {rulebookMeta.verified}
+        Rules v{rulebookMeta.version}, verified {formatDate(rulebookMeta.verified)}
       </h1>
 
       <p>
@@ -50,9 +59,7 @@ export default function Changelog() {
           {tiers.staff.length} from Anthropic&rsquo;s blog and Academy. These shape suggestions and
           the rewrite, and never decide the verdict.
         </li>
-        <li>
-          {tiers.community.length} from named community experts, shown as opinion only.
-        </li>
+        <li>{tiers.community.length} from named community experts, shown as opinion only.</li>
         <li>
           {tiers.own.length} are {productName}&rsquo;s own rules about how a rewrite should be
           written. They are marked as such rather than dressed up as somebody else&rsquo;s advice.
@@ -60,9 +67,29 @@ export default function Changelog() {
       </ul>
 
       <p>
-        A rule nobody has checked for 45 days is marked as possibly out of date. Rules change
-        through a pull request, never at runtime, so what you see here is what ran.
+        A rule nobody has checked for 45 days is marked as possibly out of date, here and on the
+        line of the verdict it decided. Rules change through a pull request, never at runtime, so
+        what you see here is what ran.
       </p>
+
+      {stale.length === 0 ? (
+        <p>Every rule was checked within the last 45 days.</p>
+      ) : (
+        <>
+          <p className="stale-warning">
+            {stale.length === 1
+              ? "One rule has not been checked for more than 45 days:"
+              : `${stale.length} rules have not been checked for more than 45 days:`}
+          </p>
+          <ul>
+            {stale.map((rule) => (
+              <li key={rule.id}>
+                {rule.label}, last checked {formatDate(rule.lastVerified)}.
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2>History</h2>
 

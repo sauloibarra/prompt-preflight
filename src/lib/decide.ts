@@ -1,7 +1,8 @@
 import { rulebook } from "@rulebook/index";
+import { isStale } from "./freshness";
 import { messages } from "./messages";
 import { matches, matchingRules, type MatchContext } from "./match";
-import type { Classification, Decision, Pick, Rule, RuleSource } from "./types";
+import type { CitedSource, Classification, Decision, Pick, Rule } from "./types";
 
 /** At most this many reach the page (SPEC section 1). */
 const limits = { notes: 3, upgrades: 3, warnings: 2 } as const;
@@ -46,8 +47,11 @@ function collectNotes(context: MatchContext): Pick[] {
   return matchingRules(noteRules, context).slice(0, limits.notes).map(toPick);
 }
 
-/** Every cited rule's source, so the page can tag each line. */
-function attachSources(decision: Omit<Decision, "sources">): Decision {
+/**
+ * Every cited rule's source, so the page can tag each line, carrying the day
+ * the rule was last confirmed and whether that has gone stale (SPEC 7, M5).
+ */
+function attachSources(decision: Omit<Decision, "sources">, now: Date): Decision {
   const cited = new Set<string>([
     ...(decision.product?.ruleIds ?? []),
     ...(decision.model?.ruleIds ?? []),
@@ -57,9 +61,14 @@ function attachSources(decision: Omit<Decision, "sources">): Decision {
     ...decision.warnings.flatMap((pick) => pick.ruleIds),
   ]);
 
-  const sources: Record<string, RuleSource> = {};
+  const sources: Record<string, CitedSource> = {};
   for (const rule of rulebook.all) {
-    if (cited.has(rule.id)) sources[rule.id] = rule.source;
+    if (!cited.has(rule.id)) continue;
+    sources[rule.id] = {
+      ...rule.source,
+      lastVerified: rule.lastVerified,
+      stale: isStale(rule, now),
+    };
   }
 
   return { ...decision, sources };
@@ -69,8 +78,11 @@ function attachSources(decision: Omit<Decision, "sources">): Decision {
  * Maps a classification to the verdict, using the rulebook and nothing else.
  *
  * Plain code decides. No model picks the product, model or effort.
+ *
+ * `now` is only there to work out which rules have gone stale, and is a
+ * parameter so a test can look at a day that has not arrived yet.
  */
-export function decide(classification: Classification): Decision {
+export function decide(classification: Classification, now: Date = new Date()): Decision {
   const base = {
     inputKind: classification.inputKind,
     product: null,
@@ -83,19 +95,22 @@ export function decide(classification: Classification): Decision {
   };
 
   if (classification.inputKind === "not_a_prompt") {
-    return attachSources({ ...base, rewrite: false, message: messages.notAPrompt });
+    return attachSources({ ...base, rewrite: false, message: messages.notAPrompt }, now);
   }
 
   const context: MatchContext = { ...classification };
 
   if (classification.inputKind === "api_system_prompt") {
     const productRule = decidingPick("product", context);
-    return attachSources({
-      ...base,
-      rewrite: false,
-      message: messages.apiSystemPrompt,
-      product: productRule === null ? null : toPick(productRule),
-    });
+    return attachSources(
+      {
+        ...base,
+        rewrite: false,
+        message: messages.apiSystemPrompt,
+        product: productRule === null ? null : toPick(productRule),
+      },
+      now,
+    );
   }
 
   // Order matters: each step can limit the next (SPEC section 2).
@@ -115,12 +130,8 @@ export function decide(classification: Classification): Decision {
     model: modelRule === null ? null : toPick(modelRule),
     effort: effortRule === null ? null : toPick(effortRule),
     notes: collectNotes(context),
-    upgrades: matchingRules(rulebook.byKind.upgrade, context)
-      .slice(0, limits.upgrades)
-      .map(toPick),
-    warnings: matchingRules(rulebook.byKind.warning, context)
-      .slice(0, limits.warnings)
-      .map(toPick),
+    upgrades: matchingRules(rulebook.byKind.upgrade, context).slice(0, limits.upgrades).map(toPick),
+    warnings: matchingRules(rulebook.byKind.warning, context).slice(0, limits.warnings).map(toPick),
   };
 
   // The other plausible reading, when call 1 found the prompt ambiguous.
@@ -134,7 +145,7 @@ export function decide(classification: Classification): Decision {
     };
   }
 
-  return attachSources(decision);
+  return attachSources(decision, now);
 }
 
 /**

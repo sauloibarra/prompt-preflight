@@ -310,3 +310,29 @@ evals changed:
 Still open: nobody has scored the blind rewrite review, which is the only
 measure of whether a rewrite is actually better than what the person wrote. Each
 run writes `evals/blind-review.md` for that.
+
+
+## 10. What the build found (M5, 2026-12-07)
+
+M5 built the release cycle: the guard that holds a rule change to D4, and the
+freshness marker D4 promises. What the build changed:
+
+- **A statically built page freezes the freshness marker.** Staleness depends on
+  the date, not on a deploy, and the two pages that show it are prerendered. If
+  nobody deploys for two months, the very case the marker exists for, a static
+  page would still claim every rule is current. Both pages now carry
+  `export const revalidate = 3600`, so they rebuild hourly whether or not
+  anybody ships.
+- **The browser does not work out staleness.** `decide` takes the moment as an
+  argument and sends `lastVerified` and a decided `stale` with every cited
+  source. A visitor with a wrong clock, or a server and browser disagreeing
+  during hydration, would otherwise produce two different pages.
+- **The guard compares rule files as text, not as imported rules.** It has to
+  read the rulebook as it was at the commit the branch grew from, which is not
+  on disk, so it extracts one block per rule from both revisions. Comments and
+  line breaks are normalized away first, so a reworded comment or a Prettier
+  reflow is not mistaken for a changed claim.
+- **The guard runs as a test rather than a separate CI step**, which is how the
+  other guardrails here work and means `npm run check` catches it before a push.
+  It needs history: `actions/checkout` is now `fetch-depth: 0`, and outside CI
+  it stays quiet when there is no base commit to compare against.
