@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyCap } from "@/lib/budget";
+import { dailyCap, worstCaseCostPerCheck } from "@/lib/budget";
 
 describe("dailyCap", () => {
   it("is the monthly budget divided by 31 and by the cost of a check", () => {
@@ -25,5 +25,54 @@ describe("dailyCap", () => {
     expect(dailyCap(Number.NaN, 0.0015)).toBe(0);
     expect(dailyCap(150, Number.NaN)).toBe(0);
     expect(dailyCap(Number.POSITIVE_INFINITY, 0.0015)).toBe(0);
+  });
+});
+
+/**
+ * Security review H2. The cap used to divide the budget by an average measured
+ * on ordinary prompts. These pin it to the worst case instead, so the stated
+ * budget bounds money rather than a request count.
+ */
+describe("worstCaseCostPerCheck", () => {
+  const haiku = "claude-haiku-5-5";
+
+  it("costs more than the average a real check measured", () => {
+    // The measurement in ADR D6, which is what the cap used to trust.
+    const measured = 0.00078;
+    expect(worstCaseCostPerCheck(haiku, haiku)).toBeGreaterThan(measured * 5);
+  });
+
+  it("keeps the day's worst-case spend inside the monthly budget", () => {
+    const cost = worstCaseCostPerCheck(haiku, haiku);
+    const cap = dailyCap(150, cost);
+
+    // The whole point: every check allowed in a day, each as expensive as the
+    // code permits, still fits the day's share of the budget.
+    expect(cap * cost).toBeLessThanOrEqual(150 / 31);
+    expect(cap * cost * 31).toBeLessThanOrEqual(150);
+  });
+
+  it("charges for both of call 1's attempts", () => {
+    // One try plus one retry on unusable output, which an adversary can force.
+    // Call 1 alone must therefore cost more than call 2's single attempt.
+    const onlyRewriteIsDear = worstCaseCostPerCheck(haiku, "claude-opus-5-5");
+    const onlyClassifyIsDear = worstCaseCostPerCheck("claude-opus-5-5", haiku);
+    expect(onlyClassifyIsDear).toBeGreaterThan(onlyRewriteIsDear);
+  });
+
+  it("follows the models, so a dearer one shrinks the cap on its own", () => {
+    expect(worstCaseCostPerCheck(haiku, "claude-sonnet-5-5")).toBeGreaterThan(
+      worstCaseCostPerCheck(haiku, haiku),
+    );
+    expect(dailyCap(150, worstCaseCostPerCheck(haiku, "claude-sonnet-5-5"))).toBeLessThan(
+      dailyCap(150, worstCaseCostPerCheck(haiku, haiku)),
+    );
+  });
+
+  it("refuses to price a model it has no price for", () => {
+    expect(worstCaseCostPerCheck(haiku, "claude-next")).toBeNaN();
+    expect(worstCaseCostPerCheck("", haiku)).toBeNaN();
+    // And a cap built on that stops spending.
+    expect(dailyCap(150, worstCaseCostPerCheck(haiku, "claude-next"))).toBe(0);
   });
 });

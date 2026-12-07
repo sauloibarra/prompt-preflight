@@ -38,7 +38,6 @@ beforeEach(() => {
   process.env["PREFLIGHT_REWRITE_EFFORT"] = "";
   process.env["ANTHROPIC_API_KEY"] = "not-a-real-key-never-used-in-these-tests";
   process.env["MONTHLY_BUDGET_USD"] = "150";
-  process.env["MEASURED_COST_PER_CHECK_USD"] = "0.00078";
   process.env["RATE_LIMIT_CHECKS_PER_HOUR"] = "10";
   process.env["KV_REST_API_URL"] = "https://store.test";
   process.env["KV_REST_API_TOKEN"] = "not-a-real-token";
