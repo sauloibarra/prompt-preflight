@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { allRules, meta, rulebook } from "@rulebook/index";
 import { RULEBOOK_VERSION } from "@rulebook/version";
 import { decidingKinds, rulebookProblems, ruleSchema } from "@/lib/rule-schema";
-import { daysSince, isStale } from "@/lib/freshness";
+import { daysSince, formatDate, isStale, staleRules } from "@/lib/freshness";
 
 describe("the rulebook", () => {
   it("has no structural problems", () => {
@@ -44,8 +44,10 @@ describe("the rulebook", () => {
       if (url.startsWith("https://")) continue;
       expect(url.startsWith("/"), `${rule.id}: ${url} should be a repo-relative path`).toBe(false);
       expect(existsSync(url), `${rule.id}: ${url} does not exist in the repo`).toBe(true);
-      expect(rule.source.author, `${rule.id} is not an Anthropic source, so name the author`)
-        .toBeDefined();
+      expect(
+        rule.source.author,
+        `${rule.id} is not an Anthropic source, so name the author`,
+      ).toBeDefined();
     }
   });
 
@@ -67,6 +69,21 @@ describe("the rulebook", () => {
     if (rule === undefined) return;
     const longAfter = new Date(Date.parse(`${rule.lastVerified}T00:00:00Z`) + 46 * 86_400_000);
     expect(isStale(rule, longAfter)).toBe(true);
+  });
+
+  it("lists the stale rules for the changelog page to name", () => {
+    expect(staleRules(allRules)).toEqual([]);
+    const [rule] = allRules;
+    expect(rule).toBeDefined();
+    if (rule === undefined) return;
+    const longAfter = new Date(Date.parse(`${rule.lastVerified}T00:00:00Z`) + 46 * 86_400_000);
+    expect(staleRules([rule], longAfter)).toEqual([rule]);
+  });
+
+  it("writes a verified date the way a person reads it", () => {
+    expect(formatDate("2026-12-06")).toBe("6 December 2026");
+    expect(formatDate("2027-01-01")).toBe("1 January 2027");
+    expect(formatDate("not a date")).toBe("not a date");
   });
 
   it("reports the version and the date it was verified", () => {
