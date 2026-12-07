@@ -1,0 +1,40 @@
+{
+  "name": "prompt-preflight",
+  "version": "0.1.0",
+  "description": "Paste a prompt, get the right Claude product, model, effort level and a better prompt. Advice only. Unofficial.",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "format": "prettier --write .",
+    "evals": "echo \"Evals arrive in M2. They spend API tokens, so they never run in CI.\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
