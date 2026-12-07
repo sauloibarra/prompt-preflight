@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Archivo, Source_Serif_4 } from "next/font/google";
 import { meta as rulebookMeta } from "@rulebook/index";
 import { productName } from "@/lib/config";
 import { formatDate } from "@/lib/freshness";
+import { themeScript } from "@/lib/theme";
+import { MarkIcon } from "./icons";
+import { ThemeToggle } from "./theme-toggle";
 import "./globals.css";
 
 /**
@@ -36,11 +40,22 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${structure.variable} ${prose.variable}`}>
+    // The theme script sets data-theme before the first paint, so the attribute
+    // differs from the server's HTML by design and React is told to accept it.
+    <html lang="en" className={`${structure.variable} ${prose.variable}`} suppressHydrationWarning>
+      <head>
+        <script>{themeScript}</script>
+      </head>
       <body>
         <div className="page">
           <header className="masthead">
-            <p className="wordmark">{productName}</p>
+            <Link className="wordmark" href="/">
+              <span className="wordmark-mark" aria-hidden="true">
+                <MarkIcon />
+              </span>
+              {productName}
+            </Link>
+            <ThemeToggle />
           </header>
 
           {children}

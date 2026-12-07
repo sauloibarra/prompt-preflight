@@ -73,3 +73,39 @@ describe("the verdict a visitor sees", () => {
     expect(html).toContain('class="item-stale"');
   });
 });
+
+/**
+ * The look changed; the page's promises did not (SPEC section 1). What a
+ * visitor sees first is checked on the real component.
+ */
+describe("the page a visitor lands on", () => {
+  const html = renderToStaticMarkup(<CheckForm example={exampleAt(today)} />);
+
+  it("puts the privacy line above the input, as the spec asks", () => {
+    const line = html.indexOf("Do not paste passwords, keys or private data.");
+    const input = html.indexOf("<textarea");
+    expect(line).toBeGreaterThan(-1);
+    expect(input).toBeGreaterThan(line);
+  });
+
+  it("keeps the placeholder, the one button and the example label", () => {
+    expect(html).toContain("Paste the prompt you were about to send to Claude.");
+    expect(html.match(/<button/g)).toHaveLength(2); // Check my prompt, and Copy prompt
+    expect(html).toContain("Check my prompt");
+    expect(html).toContain("An example, so you can see what comes back. Nothing was sent.");
+  });
+
+  it("has one top-level heading and labels the input", () => {
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain('for="prompt"');
+    expect(html).toContain('id="prompt"');
+  });
+
+  it("starts with the controls tucked away and nothing animating", () => {
+    expect(html).toContain('data-filled="false"');
+    expect(html).toContain('data-busy="false"');
+    // The example is there on first paint and does not animate in.
+    expect(html).not.toContain("reveal");
+    expect(html).not.toContain("skeleton");
+  });
+});
