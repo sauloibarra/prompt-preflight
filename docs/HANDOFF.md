@@ -4,7 +4,7 @@ Where Preflight stands, written so that somebody picking this up cold, including
 a future session with no memory of building it, can carry on without re-deriving
 anything.
 
-Last updated after M3, 2026-12-06.
+Last updated after M4, 2026-12-07.
 
 ## Read these first, in this order
 
@@ -23,13 +23,15 @@ Last updated after M3, 2026-12-06.
 | Site | `prompt-preflight-arise-technology-team.vercel.app`, public |
 | Vercel project | `prompt-preflight`, in the Arise Technology Team |
 | API key | A non-default Console workspace, with its own spend limit |
+| Counter store | Upstash Redis `preflight-kv`, from the Vercel Marketplace |
 
 The Vercel project is standalone. It shares nothing with the Mentionista project
 beyond the team billing account. Keep it that way: no Preflight setting belongs
 in the `mentionista` project.
 
 Pushing to `main` deploys to production. Pull requests get their own preview,
-which stays behind a Vercel login while production is public.
+which stays behind a Vercel login while production is public. Previews carry the
+API key too, so a check on a preview spends real credit.
 
 ## Running it
 
@@ -40,9 +42,11 @@ npm run check      # typecheck, lint, test. This is the gate.
 npm run build
 ```
 
-`.env.local` holds the key and the model ids. It is git-ignored. Copy
-`.env.example` if it is missing. Without it the site still builds and the page
-still renders; only `/api/analyze` returns "Preflight is resting".
+`.env.local` holds the key, the model ids, the budget numbers and the two
+Upstash keys. It is git-ignored. Vercel injects the Upstash keys rather than a
+person typing them, so run `vercel env pull` to get them, and copy
+`.env.example` for the rest if it is missing. Without them the site still builds
+and the page still renders; only `/api/analyze` returns "Preflight is resting".
 
 ## Done so far
 
@@ -61,15 +65,15 @@ blanks and notes.
 to 375px. A worked example before the first check, built by the real rules engine
 so it cannot drift. Every line of the verdict links its source.
 
-124 tests pass. 73 files.
+**M4, the guardrails.** A per-IP sliding window, `RATE_LIMIT_CHECKS_PER_HOUR` an
+hour and 10 by default, plus the computed daily cap, both counted in the Upstash
+store. `src/lib/limits.ts` holds the two counters and returns one verdict, which
+the route turns into a message and a status. Both checks run before the Anthropic
+client is constructed, so a refused request never touches the key.
+
+141 tests pass. 76 files.
 
 ## What is left
-
-**M4, guardrails.** Per-IP rate limiting, the daily cap, friendly limit messages.
-The privacy page already exists, built during M3. This milestone needs a small
-key-value store from the Vercel Marketplace, which is a setup step somebody has
-to do in the Vercel dashboard. `dailyCap()` and `MEASURED_COST_PER_CHECK_USD` are
-already in place and tested; nothing reads them yet.
 
 **M5, the release cycle.** CI that fails a pull request changing a rule without
 updating its `lastVerified`, or changing the rulebook without a version bump and
@@ -87,6 +91,9 @@ that SPEC section 7 now carries as a gate.
   `evals/blind-review.md` with twenty original-and-rewrite pairs. A person has to
   score it; the target is that the rewrite wins or ties 85% of the time. Nobody
   has scored it. Whoever generated the rewrites cannot score them blind.
+- **The production-log sample.** SPEC 6.3 wants a codebase search and a
+  production log sample to confirm no prompt text is ever logged. A test enforces
+  the codebase half. The log half needs live traffic, so it is still open.
 - **Three owner decisions** in ADR section 3 are still at their defaults: the
   name, whether the repo goes public under MIT, and the monthly budget.
 
@@ -116,6 +123,22 @@ but `src/lib/config.ts`. It has already caught two accidents.
 
 **Nothing may log prompt text or a rewrite.** A guardrail test fails the build on
 any `console.*` call in `app/` or `src/`. Counters only.
+
+**Preview and Production share one daily counter.** They share one Upstash
+database, which is right, because they share one API key and one budget. It does
+mean a check on a preview spends a slot out of production's day.
+
+**The limits fail closed.** When the store cannot be reached, `/api/analyze`
+returns "Preflight is resting" rather than running uncapped. That is deliberate
+and follows the precedent in `src/lib/budget.ts`: when the budget machinery
+cannot be trusted, stop spending. Upstash's `timeout` option would fail open
+instead and is left unset on purpose. Flipping it trades the daily cap for
+staying up through a Redis outage.
+
+**The store's variables are named `KV_*`, not `UPSTASH_*`.** The Marketplace
+injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`. `Redis.fromEnv()` does fall
+back to those names, but `readLimitConfig` reads them explicitly so a missing one
+gives a clear error instead of an opaque failure inside the library.
 
 ## Where the measured numbers came from
 
