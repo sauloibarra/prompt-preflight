@@ -6,6 +6,7 @@ import { maxPromptChars } from "@/lib/config";
 import { readLimitConfig, readModelConfig, type LimitConfig } from "@/lib/env";
 import { createCounters, verdictFor } from "@/lib/limits";
 import { messages } from "@/lib/messages";
+import { fromOwnSite } from "@/lib/origin";
 
 /** The SDK needs Node, and the response streams, so nothing is cached. */
 export const runtime = "nodejs";
@@ -59,6 +60,12 @@ function single(event: AnalyzeEvent, status: number): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  // First, because it is the cheapest refusal there is and it protects the
+  // budget from every other site's visitors (security review H1).
+  if (!fromOwnSite(request)) {
+    return single({ type: "error", text: messages.offSite }, 403);
+  }
+
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
     return single({ type: "error", text: messages.tooLong }, 413);
