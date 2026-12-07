@@ -1,6 +1,19 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../app/api/analyze/route";
+import type { LimitVerdict } from "@/lib/limits";
 import { messages } from "@/lib/messages";
+
+/**
+ * The real limiter talks to Upstash, so these tests set the verdict directly.
+ * The order of the two counters, the cap of 0 and the fail-closed choice are
+ * covered against the real function in tests/limits.test.ts.
+ */
+const limiter = vi.hoisted(() => ({ verdict: "allowed" as LimitVerdict }));
+
+vi.mock("@/lib/limits", () => ({
+  createCounters: () => ({ allowIp: async () => true, allowToday: async () => true }),
+  verdictFor: async () => limiter.verdict,
+}));
 
 const originalEnv = { ...process.env };
 
@@ -24,6 +37,12 @@ beforeEach(() => {
   process.env["PREFLIGHT_REWRITE_MODEL"] = "claude-haiku-5-5";
   process.env["PREFLIGHT_REWRITE_EFFORT"] = "";
   process.env["ANTHROPIC_API_KEY"] = "not-a-real-key-never-used-in-these-tests";
+  process.env["MONTHLY_BUDGET_USD"] = "150";
+  process.env["MEASURED_COST_PER_CHECK_USD"] = "0.00078";
+  process.env["RATE_LIMIT_CHECKS_PER_HOUR"] = "10";
+  process.env["KV_REST_API_URL"] = "https://store.test";
+  process.env["KV_REST_API_TOKEN"] = "not-a-real-token";
+  limiter.verdict = "allowed";
 });
 
 afterEach(() => {
@@ -62,5 +81,48 @@ describe("POST /api/analyze", () => {
     const response = await POST(post({ prompt: "anything" }));
     expect(response.headers.get("content-type")).toMatch(/application\/x-ndjson/);
     expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
+describe("the guardrails, from the browser's side (SPEC 6.3)", () => {
+  it("shows the hourly message to an IP that has spent its allowance", async () => {
+    limiter.verdict = "hourly";
+    const response = await POST(post({ prompt: "Fix the login bug" }));
+    expect(response.status).toBe(429);
+    expect(await firstEvent(response)).toEqual({ type: "error", text: messages.hourlyLimit });
+  });
+
+  it("shows the daily message once the cap is spent", async () => {
+    limiter.verdict = "daily";
+    const response = await POST(post({ prompt: "Fix the login bug" }));
+    expect(response.status).toBe(429);
+    expect(await firstEvent(response)).toEqual({
+      type: "error",
+      text: "Daily limit reached. Try again tomorrow.",
+    });
+  });
+
+  it("rests rather than spending when the counter store is unreachable", async () => {
+    limiter.verdict = "unavailable";
+    const response = await POST(post({ prompt: "Fix the login bug" }));
+    expect(response.status).toBe(503);
+    expect(await firstEvent(response)).toEqual({ type: "error", text: messages.resting });
+  });
+
+  it("rests rather than running uncapped when the store is not configured", async () => {
+    delete process.env["KV_REST_API_URL"];
+    const response = await POST(post({ prompt: "Fix the login bug" }));
+    expect(response.status).toBe(503);
+    const body = await firstEvent(response);
+    expect(body).toEqual({ type: "error", text: messages.resting });
+    expect(JSON.stringify(body)).not.toMatch(/KV_|TOKEN|store/i);
+  });
+
+  it("checks the limit before the API key, so a refused request spends nothing", async () => {
+    limiter.verdict = "hourly";
+    delete process.env["PREFLIGHT_CLASSIFY_MODEL"];
+    const response = await POST(post({ prompt: "Fix the login bug" }));
+    expect(response.status).toBe(429);
+    expect(await firstEvent(response)).toEqual({ type: "error", text: messages.hourlyLimit });
   });
 });
