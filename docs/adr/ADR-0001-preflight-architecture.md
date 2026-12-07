@@ -336,3 +336,31 @@ freshness marker D4 promises. What the build changed:
   other guardrails here work and means `npm run check` catches it before a push.
   It needs history: `actions/checkout` is now `fetch-depth: 0`, and outside CI
   it stays quiet when there is no base commit to compare against.
+
+
+## 11. What the build found (M6, 2026-12-07)
+
+M6 wrote the README, the licence, the rule-proposal template and the security
+review that SPEC section 7 puts in front of launch. The review is in
+`docs/SECURITY-REVIEW.md`. What it changed:
+
+- **The four areas held up.** The data block and the per-request tag are in
+  both calls, every piece of model output renders as a text node, the key is
+  absent from the client bundle (the production build's 20 files under
+  `.next/static` were searched for the key, `ANTHROPIC_API_KEY`,
+  `KV_REST_API_TOKEN` and `sk-ant`), and all three limits run before the
+  Anthropic client is constructed. `npm audit` reports nothing.
+- **The per-IP limit rests on a platform promise, now checked.**
+  `ipAddress()` reads `x-real-ip`. Vercel's request-headers page says that
+  header is identical to `x-forwarded-for`, which Vercel overwrites and does
+  not forward from outside, to prevent IP spoofing, and that a custom value
+  needs an Enterprise trusted proxy. So the limit cannot be shaken off with a
+  header on this host. Behind any other host, that would need rechecking.
+- **The one thing missing was response headers**, which D5 never mentioned
+  because the page has no session to protect. Five are now set in
+  `next.config.ts` and covered by a test. A full content-security-policy was
+  left out on purpose: Next.js inlines its own scripts, so a real policy needs
+  a nonce on every response, which would make both pages dynamic to protect a
+  page that embeds nothing and stores nothing.
+- **Decision 2's default was taken** for the licence: MIT, in `LICENSE`.
+  Turning the repository public is one action and is still the owner's to make.

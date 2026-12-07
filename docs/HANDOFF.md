@@ -4,7 +4,7 @@ Where Preflight stands, written so that somebody picking this up cold, including
 a future session with no memory of building it, can carry on without re-deriving
 anything.
 
-Last updated after M5, 2026-12-07.
+Last updated after M6, 2026-12-07.
 
 ## Read these first, in this order
 
@@ -79,12 +79,19 @@ now sends `lastVerified` and a decided `stale` with every cited source, so a rul
 past 45 days says so on the line of the verdict it decided, and the changelog
 page names every stale rule.
 
-163 tests pass. 79 files.
+**M6, launch.** `README.md`, an MIT `LICENSE`, a rule-proposal issue form in
+`.github/ISSUE_TEMPLATE/`, and the security review in
+`docs/SECURITY-REVIEW.md`. The review found nothing wrong in the four areas
+SPEC section 7 names and added five response headers in `next.config.ts`,
+which `tests/headers.test.ts` covers.
+
+165 tests pass. 85 files.
 
 ## What is left
 
-**M6, launch.** README, licence, rule-proposal template, and the security review
-that SPEC section 7 now carries as a gate.
+**Turning the repository public.** ADR decision 2's default is yes, under MIT,
+and the licence file is in. Flipping the visibility is one action on GitHub and
+is the owner's to take.
 
 ## Owed, and easy to forget
 
@@ -96,9 +103,12 @@ that SPEC section 7 now carries as a gate.
   has scored it. Whoever generated the rewrites cannot score them blind.
 - **The production-log sample.** SPEC 6.3 wants a codebase search and a
   production log sample to confirm no prompt text is ever logged. A test enforces
-  the codebase half. The log half needs live traffic, so it is still open.
+  the codebase half. The log half needs live traffic, so it is still open, and
+  the security review records it as the one thing still owed.
 - **Three owner decisions** in ADR section 3 are still at their defaults: the
-  name, whether the repo goes public under MIT, and the monthly budget.
+  name, the repo going public under MIT, and the monthly budget. M6 acted on the
+  licence half of the second one by shipping `LICENSE`; the repository is still
+  private.
 
 ## Things that will catch you out
 
