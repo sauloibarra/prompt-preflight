@@ -38,7 +38,6 @@ beforeEach(() => {
   process.env["PREFLIGHT_REWRITE_EFFORT"] = "";
   process.env["ANTHROPIC_API_KEY"] = "not-a-real-key-never-used-in-these-tests";
   process.env["MONTHLY_BUDGET_USD"] = "150";
-  process.env["MEASURED_COST_PER_CHECK_USD"] = "0.00078";
   process.env["RATE_LIMIT_CHECKS_PER_HOUR"] = "10";
   process.env["KV_REST_API_URL"] = "https://store.test";
   process.env["KV_REST_API_TOKEN"] = "not-a-real-token";
@@ -124,5 +123,33 @@ describe("the guardrails, from the browser's side (SPEC 6.3)", () => {
     const response = await POST(post({ prompt: "Fix the login bug" }));
     expect(response.status).toBe(429);
     expect(await firstEvent(response)).toEqual({ type: "error", text: messages.hourlyLimit });
+  });
+
+  /**
+   * Security review H1. Another site's page must not be able to spend the
+   * budget through its visitors' browsers.
+   */
+  it("turns away another site's page before anything is read or spent", async () => {
+    // Nothing else is configured, so if the check ever stopped running this
+    // would reach a different refusal and the status would change.
+    delete process.env["PREFLIGHT_CLASSIFY_MODEL"];
+    delete process.env["KV_REST_API_URL"];
+
+    const response = await POST(
+      post({ prompt: "Fix the login bug" }, { origin: "https://evil.test" }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(await firstEvent(response)).toEqual({ type: "error", text: messages.offSite });
+  });
+
+  it("still answers its own page", async () => {
+    const response = await POST(
+      post(
+        { prompt: "Fix the login bug" },
+        { host: "preflight.test", origin: "https://preflight.test" },
+      ),
+    );
+    expect(response.status).toBe(200);
   });
 });

@@ -1,4 +1,4 @@
-import { dailyCap } from "./budget";
+import { dailyCap, worstCaseCostPerCheck } from "./budget";
 
 /**
  * Model ids and effort values come from the environment, never from code
@@ -89,12 +89,19 @@ export function readLimitConfig(env: EnvLike = process.env): LimitConfig {
   // Vercel injects the store keys when the Upstash resource is connected, so
   // nobody fills these in by hand.
   const hint = "Connect the counter store, then run `vercel env pull`.";
+
+  // The cap is priced from the models actually in use, not from a figure
+  // somebody measured once and has to remember to update (security review H2,
+  // M4). Read leniently: an id with no price on file makes the cost NaN, which
+  // becomes a cap of 0 and stops spending, exactly as a nonsense budget does.
+  const costPerCheck = worstCaseCostPerCheck(
+    env["PREFLIGHT_CLASSIFY_MODEL"]?.trim() ?? "",
+    env["PREFLIGHT_REWRITE_MODEL"]?.trim() ?? "",
+  );
+
   return {
     checksPerHour: readWholeNumber(env, "RATE_LIMIT_CHECKS_PER_HOUR", 10),
-    dailyCap: dailyCap(
-      readAmount(env, "MONTHLY_BUDGET_USD"),
-      readAmount(env, "MEASURED_COST_PER_CHECK_USD"),
-    ),
+    dailyCap: dailyCap(readAmount(env, "MONTHLY_BUDGET_USD"), costPerCheck),
     storeUrl: readRequired(env, "KV_REST_API_URL", hint),
     storeToken: readRequired(env, "KV_REST_API_TOKEN", hint),
   };

@@ -20,4 +20,9 @@ export const messages = {
   dailyLimit: "Daily limit reached. Try again tomorrow.",
   /** Anything wrong on the API side: credits, auth, rate limit, outage. */
   resting: "Preflight is resting. Try again later.",
+  /**
+   * A request from somebody else's page (security review H1). Nobody using
+   * Preflight's own form sees this, so it says what happened and no more.
+   */
+  offSite: "Preflight only answers its own page.",
 } as const;
