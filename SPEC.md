@@ -303,5 +303,19 @@ Each one ends with passing checks and a deploy preview.
 4. **M4. Guardrails.** Limits, computed daily cap, friendly messages, privacy page.
 5. **M5. Release cycle.** Rules version, changelog page, CI checks on rule changes, footer.
 6. **M6. Launch.** README, licence, rule-proposal template, production deploy.
+   Plus a security review before the site is announced, against the OWASP Top 10
+   and the app's own surface. Scope it to what Preflight actually is: one public
+   page, one server route, no accounts, no database, and nothing about a visitor
+   kept. That makes most of the Top 10 inapplicable and leaves four things worth
+   real attention.
+   - The pasted prompt is untrusted input that reaches a model. Check the
+     delimiting and the instruction-not-to-follow in both system prompts (D9).
+   - Model output is untrusted too. Check it renders as text and never as HTML,
+     including the [bracket] blanks and the "what changed" notes.
+   - The API key. Check it is server-side only and absent from the client
+     bundle, and that no error path leaks it.
+   - Cost and abuse. Check the input limit, the per-IP limit, the daily cap and
+     the refusal path, and that no prompt text reaches a log, analytics or an
+     error report (D8).
 
 Stop after each milestone and report: what was built, the check output, anything in the ADR that turned out wrong.
