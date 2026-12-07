@@ -22,11 +22,30 @@ measures agreement rather than accuracy.
 
 ## What they cannot measure
 
-Whether a rewrite is actually better. The run writes `evals/blind-review.md`
-with the original and the rewrite for each of the twenty prompts, and a person
-scores it. The target is that the rewrite is preferred or equal at least 85% of
-the time. Reading that file after writing the rewrites is not a blind review, so
-get somebody else to score it, or at least read B before A.
+Whether a rewrite is actually better. A person decides that, and the run sets
+the comparison up for them.
+
+`npm run evals` writes two files, both git-ignored:
+
+- `evals/blind-review.md`, twenty pairs. Each pair shows the prompt as it was
+  written and the prompt Preflight rewrote, as A and B, in an order that
+  changes from pair to pair. The heading is a number, so nothing on the page
+  says which is which.
+- `evals/blind-review-key.md`, which side holds the rewrite in each pair.
+
+Write A, B or `no difference` after each question, then:
+
+```bash
+npm run score
+```
+
+It maps the answers through the key and prints how often the rewrite was
+preferred or equal, against the 85% target in SPEC 6.2. It spends nothing.
+
+Two things to be honest about. Opening the key first makes the number
+meaningless, and so does scoring rewrites you watched being generated: the
+strongest version is somebody else scoring it cold. The sheet is replaced on
+every run, so score it before running the evals again.
 
 ## Before you run them
 
