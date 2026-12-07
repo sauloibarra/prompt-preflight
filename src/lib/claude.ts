@@ -1,15 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { classifyAttempts, classifyMaxTokens, rewriteMaxTokens } from "./config";
 import type { ApiEffort, ModelConfig } from "./env";
 import { classifySystemPrompt, dataBlock, rewriteSystemPrompt } from "./prompts";
 import { classificationSchema, type Classification, type Rule } from "./types";
-
-/**
- * Fixed, low output limits on both calls (ADR D7.1). Thinking is on by default
- * on Haiku 5.5 and is billed inside the output, so these leave room for it.
- */
-const classifyMaxTokens = 3_000;
-const rewriteMaxTokens = 4_000;
 
 export type Usage = {
   inputTokens: number;
@@ -77,8 +71,9 @@ export function createAnalyst(client: Anthropic, config: ModelConfig): Analyst {
     async classify(prompt: string): Promise<ClassifyOutcome> {
       let lastFailure: ClassifyOutcome | null = null;
 
-      // One retry on unusable output, then give up (ADR D9).
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      // One retry on unusable output, then give up (ADR D9). The count lives
+      // in config.ts because the daily cap has to charge for every attempt.
+      for (let attempt = 0; attempt < classifyAttempts; attempt += 1) {
         const response = await client.messages.parse({
           model: config.classifyModel,
           max_tokens: classifyMaxTokens,
