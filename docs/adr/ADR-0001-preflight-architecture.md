@@ -371,3 +371,30 @@ review that SPEC section 7 puts in front of launch. The review is in
   same as "easy", and that the page drops the quietest warning when three
   match. Dropping Claude in Chrome below Claude Code fails five of them by
   name, which is what they are for.
+
+## 12. What the first research cycle found (rules 0.2.0, 2026-12-24)
+
+Sections 5 to 11 are left as they were written. These facts replace the ones in
+them that moved:
+
+- **Opus 5.6 and Sonnet 5.6 came out on 2026-12-21** at the 5.5 prices, $4 / $20
+  and $2 / $10. Where D6 says call 2 could move to Sonnet 5.5, Sonnet 5.6 is now
+  the candidate. Haiku 5.5 is still the current Haiku, so both calls stay on it.
+  https://platform.claude.com/docs/en/about-claude/pricing
+- **API default effort is `medium` on both 5.6 models**, as on Haiku 5.5 and
+  Opus 5.5. https://platform.claude.com/docs/en/build-with-claude/effort
+- **Structured outputs can end with `schema_enforcement_failed`** on models after
+  5.5: a 200, billed, with JSON that may be cut short. Call 1 treats it as
+  unusable output and takes its one retry.
+  https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting
+- **Call 1 never reached its stop-reason check when the text was not JSON.** The
+  SDK's `messages.parse()` parses before it returns, so a refusal in prose or a
+  reply cut off at `max_tokens` threw instead of being handled. Call 1 now uses
+  `messages.create()`, checks the stop reason, then parses.
+  `tests/claude.test.ts` covers each case through the real SDK.
+- **Cache reads are 5% of the input price on the 5.5 and 5.6 Opus and Sonnet**,
+  10% on Haiku 5.5. The price table holds the figure per model. The daily cap
+  assumes no caching, so it does not move.
+- **D2's example is out of date.** Duet does offer a model and an effort setting
+  now, for chat and tasks the user starts. The order still matters, because the
+  standing work Preflight sends to Duet runs on Duet's own defaults.

@@ -27,13 +27,13 @@ to fill, and the blank is listed under "Fill in before you send".
 *Why:* an invented specific is worse than a missing one. The user sends it
 without noticing, and Claude works from a false premise.
 
-## 3. Say what the output should look like
+## 3. Retired 2026-12-24: say what the output should look like
 
-The rewrite states the shape of the result: a file, a table, a diff, a short
-answer, a count. Where the original prompt already says, the rewrite keeps it.
-
-*Why:* the output format is the most common thing a prompt leaves out, and the
-cheapest to add.
+This was Preflight's own rule because no public source gave it as prompt advice.
+Anthropic's
+[Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+now says to be specific about the output format and constraints you want, so the
+rule cites that page instead. The number stays so that rule 4 keeps its own.
 
 ## 4. Steps in order, and where to stop
 

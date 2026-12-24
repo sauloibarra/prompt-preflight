@@ -20,7 +20,7 @@ export const productRules: readonly Rule[] = [
     why: "This reads like a system prompt for an application built on the API, which is a different job from a prompt typed into the Claude apps.",
     firstStep: "Work from Anthropic's prompt engineering guide instead.",
     source: SOURCES.promptEngineeringOverview,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_code_projects",
@@ -31,7 +31,7 @@ export const productRules: readonly Rule[] = [
     why: "A project is one ongoing conversation where Claude Code coordinates a stream of related work, rather than a session per task.",
     firstStep: "Start a project. They are in public beta and rolling out gradually.",
     source: SOURCES.codeProjects,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_duet",
@@ -40,9 +40,9 @@ export const productRules: readonly Rule[] = [
     priority: 80,
     label: PRODUCT.claudeDuet,
     why: "Duet takes on a standing responsibility across your apps, works on its own computer in the cloud and keeps going after you close the app.",
-    firstStep: "Join the waitlist. Duet is a research preview for Pro, Max and Ultra.",
+    firstStep: "Get the Duet app or open claude.ai/duet, then connect your email and calendar. It needs a Pro, Max, Ultra or Team plan billed in a supported country, which does not yet include the UK, Switzerland or the EEA.",
     source: SOURCES.duetGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_in_chrome.no_connector",
@@ -53,7 +53,7 @@ export const productRules: readonly Rule[] = [
     why: "Claude in Chrome works a site directly in your own browser, which is the way in when the site has no connector.",
     firstStep: "Read 'Use Claude in Chrome safely' first. It needs a paid plan and Google Chrome on desktop.",
     source: SOURCES.chromeGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_in_chrome.browser_action",
@@ -64,7 +64,7 @@ export const productRules: readonly Rule[] = [
     why: "Claude in Chrome interacts with websites on your behalf, which is what this asks for.",
     firstStep: "Read 'Use Claude in Chrome safely' first. It needs a paid plan and Google Chrome on desktop.",
     source: SOURCES.chromeGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_code.task_type",
@@ -75,7 +75,7 @@ export const productRules: readonly Rule[] = [
     why: "Claude Code runs where the code is: on your machine through the CLI, the desktop app or an IDE, or on the web, where the work carries on after you disconnect.",
     firstStep: "Run it on your machine when it needs your local files. Use the web when you want it to keep going while you are away.",
     source: SOURCES.codePlatforms,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_code.touches_repo",
@@ -86,7 +86,7 @@ export const productRules: readonly Rule[] = [
     why: "The work is in a repository, and Claude Code is the surface that runs where the code is.",
     firstStep: "Run it on your machine when it needs your local files. Use the web when you want it to keep going while you are away.",
     source: SOURCES.codePlatforms,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_task.scheduled",
@@ -97,7 +97,7 @@ export const productRules: readonly Rule[] = [
     why: "Claude works through a multi-step job on its own and hands back finished files, which is what repeating work on a schedule needs.",
     firstStep: "Describe the finished deliverable and its format, then put it on a schedule.",
     source: SOURCES.coworkAndChat,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_task.local_files",
@@ -108,7 +108,7 @@ export const productRules: readonly Rule[] = [
     why: "In Claude Desktop you can give Claude access to a folder on your computer, and it hands the work back as files you can edit.",
     firstStep: "Open Claude Desktop and give it the folder. It reaches local files only while the desktop app is open.",
     source: SOURCES.coworkAndChat,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_task.deliverable",
@@ -119,7 +119,7 @@ export const productRules: readonly Rule[] = [
     why: "Claude takes on research, reports, spreadsheets and presentations and hands them back as finished files you can edit.",
     firstStep: "Describe the outcome you want and the format it should come back in.",
     source: SOURCES.coworkAndChat,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "product.claude_chat",
@@ -130,6 +130,6 @@ export const productRules: readonly Rule[] = [
     why: "A quick question still gets a quick answer in the same conversation, now that chat and Cowork are one Claude.",
     firstStep: "Just ask. Give the context, the audience and the format you want.",
     source: SOURCES.coworkAndChat,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
 ];

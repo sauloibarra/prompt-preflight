@@ -87,6 +87,11 @@ export const SOURCES = {
     title: "Prompt engineering overview",
     tier: 1,
   },
+  promptingBestPractices: {
+    url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    title: "Prompting best practices",
+    tier: 1,
+  },
   modelAndEffortBlog: {
     url: "https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code",
     title: "Model and effort level in Claude Code",
@@ -99,22 +104,22 @@ export const SOURCES = {
   },
   academyCoworkPermissions: {
     url: "https://academy.claude.com/courses/introduction-to-claude-cowork/permissions-usage-choosing-your-model",
-    title: "Permissions, usage and choosing your model",
+    title: "Best practices for working safely",
     tier: 2,
   },
   academyCoworkContext: {
     url: "https://academy.claude.com/courses/introduction-to-claude-cowork/giving-cowork-context",
-    title: "Giving Cowork context",
+    title: "Standing context: Global instructions and projects",
     tier: 2,
   },
   academyEffortTutorial: {
     url: "https://academy.claude.com/tutorials/how-to-select-the-right-effort-setting-for-claude-cowork-and-chat",
-    title: "How to select the right effort setting",
+    title: "How to select the right effort setting in Claude",
     tier: 2,
   },
   academyDuetTutorial: {
     url: "https://academy.claude.com/tutorials/use-claude-duet",
-    title: "Use Claude Duet",
+    title: "Use Claude Duet to proactively handle your everyday tasks",
     tier: 2,
   },
   preflightPolicy: {

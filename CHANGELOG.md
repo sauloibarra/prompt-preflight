@@ -3,6 +3,36 @@
 Every rulebook change gets a version bump and a line here (ADR D4). The footer
 shows the version and the date the rules were last verified.
 
+## Rules 0.2.0 — 2026-12-24
+
+First research cycle. Every cited page was reopened. 67 rules: 11 product, 8
+model, 8 effort, 8 upgrade, 7 warning and 25 rewrite. The rules not named below
+were confirmed as they stood.
+
+- **Coding work now starts on Opus.** The costs page used to say Sonnet handles
+  most coding tasks well. It now says to start with Opus for most coding and
+  switch to Sonnet for lighter, well-scoped tasks. Medium difficulty moves from
+  Sonnet to Opus; low difficulty stays on Sonnet.
+- **Duet is out of its research preview.** It comes with Pro, Max, Ultra and Team
+  plans in supported countries. The waitlist remains only for plans billed in
+  the UK, Switzerland and the EEA. The preview warning is gone.
+- **Duet has a model and effort setting.** It applies to chat and tasks you
+  start. Briefs, check-ins and scheduled tasks use Duet's defaults, so the two
+  lines now say "Duet's default" rather than that there is nothing to choose.
+- New warning: Duet checks your accounts at set intervals, so it can miss
+  something urgent. The usage warning now says background work counts towards
+  the weekly limit and not the five-hour one.
+- Four new rewrite rules: keep the reason beside its instruction, steer format by
+  saying what to do, say how far a code change should go, and name the inputs
+  for a multi-step task.
+- "Say what the output should look like" cites Anthropic's prompting best
+  practices, which now gives that advice. It was Preflight's own policy.
+- "Drop the pressure words" carries the page's newer reason: emphasis mostly
+  makes Claude over-apply a rule.
+- The general Sonnet line said "a fraction of Opus". It says half, which is what
+  the prices are.
+- Four Academy titles follow the pages' new names.
+
 ## Rules 0.1.0 — 2026-12-06
 
 First rulebook. 63 rules: 11 product, 8 model, 8 effort, 8 upgrade, 7 warning

@@ -26,7 +26,7 @@ export const fixtures: readonly Fixture[] = [
       productLabel: PRODUCT.claudeCode,
       effortLabel: EFFORT.modelDefault,
       product: "product.claude_code.task_type",
-      model: "model.sonnet.code",
+      model: "model.opus.code",
       effort: "effort.model_default",
       upgrades: [],
       warnings: [],
@@ -103,12 +103,12 @@ export const fixtures: readonly Fixture[] = [
     }),
     expect: {
       productLabel: PRODUCT.claudeDuet,
-      modelLabel: MODEL.noChoice,
-      effortLabel: EFFORT.decidedForYou,
+      modelLabel: MODEL.duetDefault,
+      effortLabel: EFFORT.duetDefault,
       product: "product.claude_duet",
-      model: "model.duet_fixed",
-      effort: "effort.duet_decides",
-      warnings: ["warning.duet_preview", "warning.duet_background_usage"],
+      model: "model.duet_default",
+      effort: "effort.duet_default",
+      warnings: ["warning.duet_checks_at_intervals", "warning.duet_background_usage"],
     },
   },
   {
@@ -200,7 +200,7 @@ export const fixtures: readonly Fixture[] = [
     expect: {
       productLabel: PRODUCT.claudeCodeProjects,
       product: "product.claude_code_projects",
-      model: "model.sonnet.code",
+      model: "model.opus.code",
       warnings: ["warning.projects_beta"],
     },
   },
@@ -387,7 +387,7 @@ export const fixtures: readonly Fixture[] = [
     },
   },
   {
-    name: "a fixed-model product with short simple work",
+    name: "a product that runs on its own default, with short simple work",
     prompt: "Keep an eye on my calendar and flag double bookings",
     classification: classify({
       taskType: "monitoring",
@@ -396,8 +396,8 @@ export const fixtures: readonly Fixture[] = [
     }),
     expect: {
       product: "product.claude_duet",
-      model: "model.duet_fixed",
-      effort: "effort.duet_decides",
+      model: "model.duet_default",
+      effort: "effort.duet_default",
       absent: ["model.note.haiku_is_for_speed"],
     },
   },
@@ -515,7 +515,7 @@ export const fixtures: readonly Fixture[] = [
       // Where the work lives beats when it happens, and the schedule comes
       // back as an upgrade rather than as a different product.
       product: "product.claude_code.task_type",
-      model: "model.sonnet.code",
+      model: "model.opus.code",
       effort: "effort.model_default",
       upgrades: ["upgrade.scheduled_task"],
     },
@@ -535,7 +535,7 @@ export const fixtures: readonly Fixture[] = [
       product: "product.claude_in_chrome.no_connector",
       model: "model.sonnet.general",
       warnings: ["warning.chrome_risk"],
-      absent: ["model.sonnet.code"],
+      absent: ["model.opus.code", "model.sonnet.code"],
     },
   },
   {
@@ -620,7 +620,7 @@ export const fixtures: readonly Fixture[] = [
     }),
     expect: {
       product: "product.claude_code.task_type",
-      model: "model.sonnet.code",
+      model: "model.opus.code",
       effortLabel: EFFORT.max,
       effort: "effort.max",
       upgrades: ["upgrade.subagent"],

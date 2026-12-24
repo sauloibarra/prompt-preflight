@@ -5,7 +5,7 @@
  * only. A component or a rule condition may reference these constants, but the
  * literal text must never be written anywhere else.
  *
- * Naming notes, from reading the sources on 2026-12-06:
+ * Naming notes, from reading the sources on 2026-12-24:
  *  - The docs call the Claude Code feature "Projects". Claude's own app has a
  *    different thing also called a project, so the two are named apart here.
  *  - Chat and Cowork are now one Claude, so the two entries below are two ways
@@ -26,7 +26,7 @@ export const MODEL = {
   sonnet: "Sonnet",
   opus: "Opus",
   fable: "Fable",
-  noChoice: "No choice to make",
+  duetDefault: "Duet's default",
 } as const;
 
 export const EFFORT = {
@@ -35,7 +35,7 @@ export const EFFORT = {
   raiseAboveDefault: "Above Default",
   extraHigh: "Extra high",
   max: "Max",
-  decidedForYou: "Not a setting you choose",
+  duetDefault: "Duet's default",
 } as const;
 
 export type ProductName = (typeof PRODUCT)[keyof typeof PRODUCT];

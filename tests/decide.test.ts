@@ -85,10 +85,10 @@ describe("decide, step by step", () => {
       }),
     );
     // Difficulty and correctness would normally reach for Opus and Max. Duet
-    // offers neither setting, so the product wins.
+    // runs standing work on its own defaults, so the product wins.
     expect(duet.product?.label).toBe(PRODUCT.claudeDuet);
-    expect(duet.model?.label).toBe(MODEL.noChoice);
-    expect(duet.effort?.label).toBe(EFFORT.decidedForYou);
+    expect(duet.model?.label).toBe(MODEL.duetDefault);
+    expect(duet.effort?.label).toBe(EFFORT.duetDefault);
   });
 
   it("keeps the number of suggestions inside what the page shows", () => {

@@ -21,7 +21,9 @@ Sources to check every time:
 
 - https://support.claude.com (Help Center, release notes)
 - https://code.claude.com/docs (best practices, costs, platforms, features overview, changelog)
-- https://platform.claude.com/docs (models, effort, pricing)
+- https://platform.claude.com/docs (models, effort, pricing, release notes)
+- https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices and the per-model prompting pages it links
+- https://claude.com/changelog
 - https://academy.claude.com
 - https://claude.com/blog and https://www.anthropic.com/news
 - Posts and talks by Anthropic staff
