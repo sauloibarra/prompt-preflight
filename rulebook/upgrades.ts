@@ -18,7 +18,7 @@ export const upgradeRules: readonly Rule[] = [
     why: "A scheduled task runs while you are not watching.",
     firstStep: "Until you trust it, have it draft for your review rather than send on your behalf.",
     source: SOURCES.academyCoworkPermissions,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.skill",
@@ -29,7 +29,7 @@ export const upgradeRules: readonly Rule[] = [
     why: "Once you have pasted the same playbook or multi-step procedure in for the third time, it belongs in a skill.",
     firstStep: "Write the steps once as a skill, then call it by name.",
     source: SOURCES.codeFeatures,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.project",
@@ -43,7 +43,7 @@ export const upgradeRules: readonly Rule[] = [
     why: "A project is a workspace tied to one stream of work, and every conversation in it can reach the folders and links you add.",
     firstStep: "Create the project and add the files once, instead of attaching them each time.",
     source: SOURCES.academyCoworkContext,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.claude_md",
@@ -54,7 +54,7 @@ export const upgradeRules: readonly Rule[] = [
     why: "CLAUDE.md is where project conventions and 'always do X' rules live. Claude follows them as instructions, so they are a request rather than a guarantee.",
     firstStep: "Add the line, and keep the file short: anything you have had to correct twice already.",
     source: SOURCES.codeFeatures,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.hook",
@@ -64,7 +64,7 @@ export const upgradeRules: readonly Rule[] = [
     label: "Make it a hook",
     why: "A hook is for a rule with zero exceptions, so it happens whatever the model decides. A prompt alone cannot guarantee that.",
     source: SOURCES.codeBestPractices,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.subagent",
@@ -75,7 +75,7 @@ export const upgradeRules: readonly Rule[] = [
     why: "A subagent gets you a reviewer that has not seen how the code was written, and keeps long output out of your own session.",
     firstStep: "Ask for a short summary back rather than the full output.",
     source: SOURCES.codeBestPractices,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.mcp",
@@ -85,7 +85,7 @@ export const upgradeRules: readonly Rule[] = [
     label: "Connect it with MCP",
     why: "MCP connects Claude to external services and tools, for outside data or actions.",
     source: SOURCES.codeFeatures,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "upgrade.mod",
@@ -96,6 +96,6 @@ export const upgradeRules: readonly Rule[] = [
     why: "A mod is code that runs with your permissions. It can read and write your files, start processes and make network requests, so install mods only from authors and marketplaces you trust.",
     firstStep: "Read 'Decide whether to trust a mod' before installing one. Mods are not sandboxed.",
     source: SOURCES.modsOverview,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
 ];

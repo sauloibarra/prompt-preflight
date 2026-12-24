@@ -4,7 +4,7 @@ Where Preflight stands, written so that somebody picking this up cold, including
 a future session with no memory of building it, can carry on without re-deriving
 anything.
 
-Last updated after M6, 2026-12-07.
+Last updated after rules 0.2.0, 2026-12-24.
 
 ## Read these first, in this order
 
@@ -90,7 +90,11 @@ boundaries rather than coverage, which was already complete: which product wins
 when two could, that a standing duty is not a schedule, and that the page drops
 the quietest warning when three match.
 
-174 tests pass. 85 files.
+174 tests passed at that point.
+
+**Rules 0.2.0, the first research cycle, 2026-12-24.** Every cited page was
+reopened. `CHANGELOG.md` lists what moved; ADR section 12 says what it means for
+the build. The evals have not been run against it.
 
 ## What is left
 
@@ -99,6 +103,13 @@ and the licence file is in. Flipping the visibility is one action on GitHub and
 is the owner's to take.
 
 ## Owed, and easy to forget
+
+- **An eval run for rules 0.2.0.** Call 2 now carries two more rules for every
+  prompt, and one or two more for code and multi-step tasks. The cost per check
+  and the invented-specifics screen were last measured without them. The two to
+  watch are "say how far to go", which could tempt a rewrite into widening the
+  scope, and "keep the reason", which could tempt it into making one up. Both
+  tell it not to.
 
 - **The blind rewrite review.** `npm run evals` writes
   `evals/blind-review.md` with twenty original-and-rewrite pairs. A person has to

@@ -15,14 +15,14 @@ import { SOURCES } from "./sources";
  */
 export const effortRules: readonly Rule[] = [
   {
-    id: "effort.duet_decides",
+    id: "effort.duet_default",
     kind: "effort",
     when: { product: PRODUCT.claudeDuet },
     priority: 100,
-    label: EFFORT.decidedForYou,
-    why: "Duet works out how much effort a job needs by itself.",
+    label: EFFORT.duetDefault,
+    why: "Duet works out how much effort standing work needs. The effort level you pick in its settings applies to chat and to tasks you start yourself.",
     source: SOURCES.duetGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.max",
@@ -32,7 +32,7 @@ export const effortRules: readonly Rule[] = [
     label: EFFORT.max,
     why: "For the most difficult, correctness-critical work, Max is the level to choose, and it takes longer to answer.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.extra_high",
@@ -42,7 +42,7 @@ export const effortRules: readonly Rule[] = [
     label: EFFORT.extraHigh,
     why: "Extra high is designed for long-running coding and agentic tasks. It is available on Opus 4.7 and newer models.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.raise",
@@ -52,7 +52,7 @@ export const effortRules: readonly Rule[] = [
     label: EFFORT.raiseAboveDefault,
     why: "For complex tasks, raise the effort level. For complex coding and agentic work on Opus 4.7 or newer, Extra high is the suggested first try.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.low_or_medium",
@@ -62,7 +62,7 @@ export const effortRules: readonly Rule[] = [
     label: EFFORT.lowOrMedium,
     why: "Low and Medium work well for routine tasks and stretch your usage further.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.model_default",
@@ -72,7 +72,7 @@ export const effortRules: readonly Rule[] = [
     label: EFFORT.modelDefault,
     why: "Each model has a recommended effort level, marked as Default in the menu. For everyday work that is the one to leave alone.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.note.ultrathink",
@@ -86,7 +86,7 @@ export const effortRules: readonly Rule[] = [
     label: "Add ultrathink to the one message that needs it",
     why: "When only the next message needs deeper reasoning, put ultrathink in that prompt instead of changing the setting.",
     source: SOURCES.codeBestPractices,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "effort.note.lower_effort_before_smaller_model",
@@ -97,6 +97,6 @@ export const effortRules: readonly Rule[] = [
     label: "Lower the effort before you drop the model",
     why: "A newer model at medium or low effort often beats an older one at high or maximum effort, so try lowering effort on the newer model first.",
     source: SOURCES.academyEffortTutorial,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
 ];

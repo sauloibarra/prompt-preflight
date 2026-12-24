@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dailyCap, worstCaseCostPerCheck } from "@/lib/budget";
+import { estimateCostUsd } from "@/lib/prices";
 
 describe("dailyCap", () => {
   it("is the monthly budget divided by 31 and by the cost of a check", () => {
@@ -74,5 +75,22 @@ describe("worstCaseCostPerCheck", () => {
     expect(worstCaseCostPerCheck("", haiku)).toBeNaN();
     // And a cap built on that stops spending.
     expect(dailyCap(150, worstCaseCostPerCheck(haiku, "claude-next"))).toBe(0);
+  });
+});
+
+describe("the price table", () => {
+  const usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000, cacheWriteTokens: 0 };
+
+  it("prices the current models, so moving to one does not close the site", () => {
+    // A model with no price makes the daily cap 0.
+    for (const model of ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]) {
+      expect(dailyCap(150, worstCaseCostPerCheck(model, model)), model).toBeGreaterThan(0);
+    }
+  });
+
+  it("charges each model its own cache read price", () => {
+    expect(estimateCostUsd("claude-haiku-5-5", usage)).toBeCloseTo(0.01);
+    expect(estimateCostUsd("claude-sonnet-5-6", usage)).toBeCloseTo(0.1);
+    expect(estimateCostUsd("claude-opus-5-6", usage)).toBeCloseTo(0.2);
   });
 });

@@ -57,6 +57,27 @@ function toUsage(usage: Anthropic.Usage): Usage {
   };
 }
 
+/**
+ * Models after the 5.5 generation can stop with this reason, on a 200, when the
+ * reply did not match the schema. The docs say to discard it and send again.
+ * Compared as text because the installed SDK's type does not list it yet.
+ * https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting
+ */
+function schemaNotEnforced(stopReason: string | null): boolean {
+  return stopReason === "schema_enforcement_failed";
+}
+
+/** The JSON in the first text block, or null when there is none to read. */
+function jsonIn(content: readonly Anthropic.ContentBlock[]): unknown {
+  const block = content.find((item) => item.type === "text");
+  if (block === undefined) return null;
+  try {
+    return JSON.parse(block.text);
+  } catch {
+    return null;
+  }
+}
+
 /** A tag the pasted text cannot close, so it cannot pose as an instruction. */
 function freshTag(): string {
   return `prompt-${crypto.randomUUID().slice(0, 8)}`;
@@ -74,7 +95,10 @@ export function createAnalyst(client: Anthropic, config: ModelConfig): Analyst {
       // One retry on unusable output, then give up (ADR D9). The count lives
       // in config.ts because the daily cap has to charge for every attempt.
       for (let attempt = 0; attempt < classifyAttempts; attempt += 1) {
-        const response = await client.messages.parse({
+        // `create`, not `parse`: the SDK's `parse` reads the text as JSON before
+        // it returns, so a refusal or a reply that was cut short would throw
+        // here and the stop reason would never be looked at.
+        const response = await client.messages.create({
           model: config.classifyModel,
           max_tokens: classifyMaxTokens,
           system: classifySystemPrompt,
@@ -96,8 +120,12 @@ export function createAnalyst(client: Anthropic, config: ModelConfig): Analyst {
           lastFailure = { status: "unusable", reason: "ran out of output tokens", usage };
           continue;
         }
+        if (schemaNotEnforced(response.stop_reason)) {
+          lastFailure = { status: "unusable", reason: "output did not match the schema", usage };
+          continue;
+        }
 
-        const parsed = classificationSchema.safeParse(response.parsed_output);
+        const parsed = classificationSchema.safeParse(jsonIn(response.content));
         if (!parsed.success) {
           lastFailure = { status: "unusable", reason: "output did not match the schema", usage };
           continue;

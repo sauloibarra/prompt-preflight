@@ -43,7 +43,7 @@ Decision order inside step 3. Each step can limit the next.
 
 1. **Input kind.** Not a prompt, or an API system prompt: short-circuit (section 4).
 2. **Product.**
-3. **Model**, limited by the product. Example: Duet has no model choice, so the model line says so.
+3. **Model**, limited by the product. Example: standing work in Duet runs on Duet's own default model, so the model line says so.
 4. **Effort**, limited by the product and model.
 5. **Upgrades**, then **warnings**.
 
@@ -140,7 +140,7 @@ Turn each line into a `Rule`. Open the source and confirm the claim before commi
 | A stream of related coding tasks | A project: one ongoing conversation where Claude Code coordinates related work. The docs call it "Projects", and Claude's own app has a different thing by that name, so the rulebook keeps the two apart. Public beta, rolling out gradually. | https://code.claude.com/docs/en/claude-projects |
 | Multi-step deliverable that returns files | Claude, used as a multi-step task. Chat and Cowork are now one Claude and the article gives no name for "a task", so this is a way of using one product rather than a second product. Local folders need the desktop app open. | https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude |
 | Acting on a website that has no connector | Claude in Chrome. Paid plans, Google Chrome on desktop. | https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome |
-| Watching email, calendar, follow-ups | Claude Duet. Research preview, waitlist, fixed model. | https://support.claude.com/en/articles/17631495-get-started-with-claude-duet |
+| Watching email, calendar, follow-ups | Claude Duet. Included with Pro, Max, Ultra and Team plans in supported countries, not yet for plans billed in the UK, Switzerland or the EEA. Enterprise by request. | https://support.claude.com/en/articles/17631495-get-started-with-claude-duet |
 | Quick question, thinking, writing | Claude, used as a chat. Sourced to the article below, which says a quick question still gets a quick answer, rather than to the Academy page, which is silent on quick questions. | https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude |
 | API system prompt | Anthropic's prompt engineering guide. The old prompt-improver URL now serves the general prompting guide, and no page found on 2026-12-06 documents a Console prompt improver, so do not name one. | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview |
 
@@ -153,9 +153,9 @@ deciding fact is the published price difference.
 
 | When | Recommend | Source |
 |---|---|---|
-| Product is Duet | "No choice to make." You cannot choose a model in Duet. It runs on Opus 5.5 and works out how much effort a job needs. | https://support.claude.com/en/articles/17631495-get-started-with-claude-duet |
-| Coding work, routine difficulty | Sonnet. It handles most coding tasks well and costs less than Opus. | https://code.claude.com/docs/en/costs |
-| Coding work, genuinely hard | Opus, which the docs say to reserve for complex architectural decisions and multi-step reasoning. | https://code.claude.com/docs/en/costs |
+| Product is Duet | "Duet's default", for model and effort. Both can be chosen in settings, but the choice applies to chat and tasks the user starts. Briefs, check-ins and scheduled tasks use Duet's defaults, and those are the work that sends someone to Duet here. | https://support.claude.com/en/articles/17631495-get-started-with-claude-duet |
+| Coding work, medium or high difficulty | Opus. The docs say to start with it for most coding and other complex, multi-step work. | https://code.claude.com/docs/en/costs |
+| Coding work, low difficulty | Sonnet, which costs less than Opus, for lighter, well-scoped tasks. | https://code.claude.com/docs/en/costs |
 | Any other product, routine difficulty | Sonnet, at $2 in and $10 out per million tokens against Opus at $4 and $20. | https://platform.claude.com/docs/en/about-claude/pricing |
 | Any other product, genuinely hard | Opus, the most expensive of the general models per token, which is the trade for hard work. | https://platform.claude.com/docs/en/about-claude/pricing |
 | Note, tier 2: short and simple | Haiku is built for high-frequency work where latency and cost matter. Note rather than pick: the tier 1 source for Haiku covers simple subagent tasks, which is a different thing. | https://claude.com/blog/claude-models-explained-choosing-the-best-model-for-your-use-case |
@@ -178,8 +178,8 @@ Level names in the Claude apps: Low, Medium, High, Extra high, Max. Each model m
 | Note, tier 2 | Before dropping to a smaller model to save usage, try lowering effort on the newer model. A frontier model at medium or low effort often beats an older one at high or max. | https://academy.claude.com/tutorials/how-to-select-the-right-effort-setting-for-claude-cowork-and-chat |
 
 Do not recommend a thinking toggle. The same Help Center article says thinking
-cannot be turned off in Claude for Fable 5.2, Haiku 5.5, Sonnet 5.5, Opus 5.5,
-Fable 5.1 and Opus 5, and that the toggle does not appear for those models. The
+cannot be turned off in Claude for Fable 5.2, Fable 5.1, Opus 5.6, Opus 5.5,
+Opus 5, Sonnet 5.6, Sonnet 5.5 and Haiku 5.5, and that the toggle does not appear for those models. The
 API rules differ by model, and Preflight advises on the apps, so state the app
 rule and do not generalise to the API.
 
@@ -200,17 +200,19 @@ rule and do not generalise to the API.
 
 Call 2 gets the shared rules plus the rules for the decided product only.
 
-**Shared.** Rules 1 to 3 are Preflight's own policy, written down in
-`docs/REWRITE-POLICY.md`, because no public source states them. Rules 4 to 7
-cite Anthropic pages.
+**Shared.** Rules 1 and 2 are Preflight's own policy, written down in
+`docs/REWRITE-POLICY.md`, because no public source states them. The rest cite
+Anthropic pages.
 
 1. Keep the user's intent and voice. Never add a requirement they did not ask for. (Preflight policy)
 2. Never invent a fact, file name, number or date. Leave a [bracket] blank instead. (Preflight policy)
-3. Say what the output should look like. (Preflight policy. The best practices page does not give this as prompt advice, so it is not sourced there.)
+3. Say what the output should look like. Be specific about the format and constraints. (https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
 4. Be specific. Clear, detailed instructions avoid a vague query that needs a clarifying question, and usually save a round of corrections later. (https://support.claude.com/en/articles/9797557-usage-limit-best-practices)
 5. Put the context up front, which reduces the back-and-forth the work takes. (same)
 6. Group related questions into one message. (same.) The earlier "one task per prompt" line is gone: that page says to batch related requests, and the Claude Code page's advice is `/clear` between unrelated tasks, which is about sessions rather than prompts.
-7. Drop the pressure words. Adding IMPORTANT probably will not fix it, and phrases like "think step by step" are ordinary prompt text rather than keywords. (https://code.claude.com/docs/en/best-practices)
+7. Drop the pressure words. Current models follow a plainly worded line, and piling on IMPORTANT or ALL CAPS mostly makes Claude over-apply it. (https://code.claude.com/docs/en/best-practices)
+8. Keep the reason next to the instruction it explains. Never supply a reason the original did not give. (https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+9. Steer format and style by saying what to do rather than what to avoid. (same)
 
 **Claude Code** (https://code.claude.com/docs/en/best-practices): name the file
 and describe the symptom. Give a check that comes back pass or fail and ask for
@@ -219,12 +221,15 @@ file whose pattern to follow, and hand the material over rather than describing
 it. For an underspecified build, ask Claude to interview you until it could
 write the spec, then build from a fresh session. Keep unrelated tasks in
 separate sessions. For a review, say what to skip, because a reviewer asked to
-find problems will always find something. The earlier "ask for a plan first for
+find problems will always find something. For a change, say how far to go, because
+Claude reads a request conservatively and builds the smallest thing that
+satisfies it; the rewrite spells out a fuller version only when the original
+asked for one. The earlier "ask for a plan first for
 multi-file work" line is gone: that page does not say it.
 
 **Claude, as a multi-step task:** describe the outcome and Claude works through
-the steps on its own, handing back a file you can edit. Name the folder it works
-from. For anything on a schedule, say draft only, at least until you are
+the steps on its own, handing back a file you can edit. Name the inputs: the
+files, links or apps to work from. Name the folder it works from. For anything on a schedule, say draft only, at least until you are
 confident it runs the way you need
 (https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude
 and https://academy.claude.com/courses/introduction-to-claude-cowork/permissions-usage-choosing-your-model).
@@ -251,7 +256,7 @@ Hand-written `Classification` fixtures must map to these verdicts:
 | "Refactor auth across 40 files and migrate the tests" | Claude Code | model Opus, effort above Default |
 | "Every Monday summarize last week's support tickets" | Claude task | upgrade: scheduled task |
 | "Fill out this vendor form on their portal" | Claude in Chrome | warning: acting on websites is still risky. The article has no "only use trusted sites" line, so the warning is the one it does give. |
-| "Don't let any client email sit unanswered over two days" | Claude Duet | model line says fixed; warning: preview, background usage |
+| "Don't let any client email sit unanswered over two days" | Claude Duet | model and effort lines say Duet's default; warnings: checks at intervals, background usage |
 | "What's the difference between a skill and a subagent?" | Claude chat | model Haiku or Sonnet, effort Default or lower |
 | "Here is our 12-step client onboarding process, run it for Acme" | Claude task | upgrade: skill |
 | "Compare these three contracts and give me a table" | Claude task | upgrade: project |

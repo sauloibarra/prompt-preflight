@@ -7,24 +7,24 @@ import { SOURCES } from "./sources";
  */
 export const warningRules: readonly Rule[] = [
   {
-    id: "warning.duet_preview",
+    id: "warning.duet_checks_at_intervals",
     kind: "warning",
     when: { product: PRODUCT.claudeDuet },
     priority: 70,
-    label: "Duet is a research preview",
-    why: "Its features can change during the research preview, and access goes out in waves from a waitlist.",
+    label: "Duet checks in, it does not watch live",
+    why: "It looks at your accounts at set intervals, so it might not see something urgent right away.",
     source: SOURCES.duetGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.duet_background_usage",
     kind: "warning",
     when: { product: PRODUCT.claudeDuet },
     priority: 65,
-    label: "Background work counts towards your usage",
-    why: "Work Duet does in the background, like the morning brief and check-ins, also counts, so you may reach your limits sooner than with chat alone.",
+    label: "Background work counts towards your weekly limit",
+    why: "The morning brief and check-ins count towards your weekly limit but not your five-hour limit, so you may reach the weekly one sooner than with chat alone.",
     source: SOURCES.duetGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.chrome_risk",
@@ -34,7 +34,7 @@ export const warningRules: readonly Rule[] = [
     label: "Letting Claude act on websites carries risk",
     why: "Claude in Chrome is enhanced with safety classifiers but is still risky, and Anthropic asks you to read 'Use Claude in Chrome safely' before you start.",
     source: SOURCES.chromeGetStarted,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.projects_beta",
@@ -44,7 +44,7 @@ export const warningRules: readonly Rule[] = [
     label: "Projects are in public beta",
     why: "They are in public beta on Pro, Max, Ultra, Team and Enterprise, and still rolling out gradually on Pro, Max and Ultra.",
     source: SOURCES.codeProjects,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.max_effort_is_slower",
@@ -54,7 +54,7 @@ export const warningRules: readonly Rule[] = [
     label: "Max takes longer",
     why: "Expect longer response times at Max effort.",
     source: SOURCES.effortSettings,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.fable_weekly_limit",
@@ -64,7 +64,7 @@ export const warningRules: readonly Rule[] = [
     label: "Fable has its own weekly limit",
     why: "Ultra plans have a weekly usage limit that applies across all models, and a separate weekly limit for Fable.",
     source: SOURCES.ultraPlan,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
   {
     id: "warning.local_files_need_desktop",
@@ -74,6 +74,6 @@ export const warningRules: readonly Rule[] = [
     label: "Local files need the desktop app open",
     why: "Claude reaches your local files, the built-in browser and computer use only while Claude Desktop is open.",
     source: SOURCES.coworkAndChat,
-    lastVerified: "2026-12-06",
+    lastVerified: "2026-12-24",
   },
 ];

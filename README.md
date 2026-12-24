@@ -27,7 +27,7 @@ comes back as a `[bracket]` blank for you to fill in.
 
 ## The rules
 
-63 rules live in `/rulebook` as data. Each one carries the page it came from, a
+67 rules live in `/rulebook` as data. Each one carries the page it came from, a
 trust tier and the date somebody last opened that page and confirmed the claim.
 
 - **Tier 1**, Anthropic's documentation and Help Center. The only rules allowed

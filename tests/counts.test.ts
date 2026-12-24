@@ -18,8 +18,8 @@ describe("rulebook size", () => {
       effort: 8,
       upgrade: 8,
       warning: 7,
-      rewrite: 21,
-      total: 63,
+      rewrite: 25,
+      total: 67,
     });
   });
 });
